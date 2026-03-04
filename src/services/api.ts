@@ -1,7 +1,7 @@
-
 import axios from 'axios';
 
-const API_URL = 'http://localhost:3001/api';
+// Use production URL if available, fallback to localhost for local dev
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 export interface CheckInPayload {
     date: string; // YYYY-MM-DD

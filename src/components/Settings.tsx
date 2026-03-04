@@ -372,12 +372,12 @@ export function Settings({ onBack }: SettingsProps) {
                         <div className="flex items-center gap-3">
                             <img
                                 src="/icon.png"
-                                alt="Auracle"
+                                alt="Auracale"
                                 className="w-12 h-12 rounded-2xl object-cover"
                                 style={{ boxShadow: '0 4px 16px rgba(20,184,166,0.25)' }}
                             />
                             <div>
-                                <p className="text-sm font-semibold text-theme-primary">Auracle</p>
+                                <p className="text-sm font-semibold text-theme-primary">Auracale</p>
                                 <p className="text-xs" style={{ color: 'var(--text-tertiary)', opacity: 0.7 }}>
                                     {language === 'tr' ? 'Sürüm 1.0.0' : 'Version 1.0.0'}
                                 </p>
