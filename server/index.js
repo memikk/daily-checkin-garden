@@ -22,7 +22,9 @@ app.use(cors({
             'http://localhost:5173',
             'http://localhost:5174',
             'http://localhost:5175',
-            'http://localhost:4173'
+            'http://localhost:4173',
+            'https://auracale.xyz',
+            'https://www.auracale.xyz'
         ];
 
         // Add dynamically configured frontend URL (e.g., from Vercel/Netlify)
@@ -30,7 +32,7 @@ app.use(cors({
             allowedOrigins.push(process.env.FRONTEND_URL);
         }
 
-        if (allowedOrigins.includes(origin) || origin.startsWith('file://') || origin.startsWith('capacitor://') || origin.startsWith('ionic://')) {
+        if (allowedOrigins.includes(origin) || origin.startsWith('file://') || origin.startsWith('capacitor://') || origin.startsWith('ionic://') || origin.endsWith('vercel.app')) {
             return callback(null, true);
         }
 
