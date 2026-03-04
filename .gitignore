@@ -26,3 +26,6 @@ dist-ssr
 # Backend
 server/.env
 server/node_modules
+server/*.db
+server/*.db-shm
+server/*.db-wal
