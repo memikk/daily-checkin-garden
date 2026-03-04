@@ -1,0 +1,37 @@
+{
+    "name": "Auracle — Daily Emotional Compass",
+    "short_name": "Auracle",
+    "description": "Your daily emotional compass. Record moods, reflect with AI insights, and grow your inner garden.",
+    "start_url": "/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#0f172a",
+    "theme_color": "#14b8a6",
+    "lang": "tr",
+    "icons": [
+        {
+            "src": "/icon.png",
+            "sizes": "1024x1024",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icon.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "/icon.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ],
+    "categories": [
+        "health",
+        "lifestyle",
+        "productivity"
+    ],
+    "screenshots": []
+}

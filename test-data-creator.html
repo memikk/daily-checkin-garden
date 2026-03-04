@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Data Creator</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .danger {
+            background: #f44336;
+        }
+
+        .danger:hover {
+            background: #da190b;
+        }
+
+        .info {
+            background: #2196F3;
+        }
+
+        .info:hover {
+            background: #0b7dda;
+        }
+
+        .warning {
+            background: #ff9800;
+        }
+
+        .warning:hover {
+            background: #e68900;
+        }
+
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        pre {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧪 Test Data Creator</h1>
+        <p>Perspective butonunu test etmek için farklı gün sayılarında veri oluştur.</p>
+
+        <button onclick="create3Days()">✅ 3 Gün (Buton Görünür)</button>
+        <button class="warning" onclick="create4Days()">⚠️ 4 Gün (Buton Gizli)</button>
+        <button onclick="create6Days()">✅ 6 Gün (Buton Görünür)</button>
+        <button class="info" onclick="showCurrentData()">📊 Mevcut Veriyi Göster</button>
+        <button class="danger" onclick="clearData()">🗑️ Tüm Veriyi Temizle</button>
+
+        <div id="status" class="status"></div>
+        <pre id="dataDisplay" style="display:none;"></pre>
+    </div>
+
+    <script>
+        function getTodayString() {
+            const today = new Date();
+            return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDaysAgo(days) {
+            const date = new Date();
+            date.setDate(date.getDate() - days);
+            return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+        }
+
+        function create3Days() {
+            const testSessions = [
+                {
+                    date: getDaysAgo(2),
+                    completed: true,
+                    hasMood: true,
+                    mood: 'hard',
+                    timestamp: Date.now() - (2 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getDaysAgo(1),
+                    completed: true,
+                    hasWriting: true,
+                    writingText: 'Bugün çok yorgundum. İşler yoğundu ama hallettim.',
+                    timestamp: Date.now() - (1 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getTodayString(),
+                    completed: true,
+                    hasMood: true,
+                    mood: 'normal',
+                    timestamp: Date.now()
+                }
+            ];
+
+            localStorage.setItem('night-app-sessions', JSON.stringify(testSessions));
+            showStatus('✅ 3 günlük veri oluşturuldu! Buton GÖRÜNÜR olmalı.', 'success');
+        }
+
+        function create4Days() {
+            const testSessions = [
+                {
+                    date: getDaysAgo(3),
+                    completed: true,
+                    hasWriting: true,
+                    writingText: 'İlk gün.',
+                    timestamp: Date.now() - (3 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getDaysAgo(2),
+                    completed: true,
+                    hasMood: true,
+                    mood: 'hard',
+                    timestamp: Date.now() - (2 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getDaysAgo(1),
+                    completed: true,
+                    hasWriting: true,
+                    writingText: 'Bugün çok yorgundum.',
+                    timestamp: Date.now() - (1 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getTodayString(),
+                    completed: true,
+                    hasMood: true,
+                    mood: 'normal',
+                    timestamp: Date.now()
+                }
+            ];
+
+            localStorage.setItem('night-app-sessions', JSON.stringify(testSessions));
+            showStatus('⚠️ 4 günlük veri oluşturuldu! Buton GİZLİ olmalı (4, 3\'ün katı değil).', 'warning');
+        }
+
+        function create6Days() {
+            const testSessions = [
+                {
+                    date: getDaysAgo(5),
+                    completed: true,
+                    hasWriting: true,
+                    writingText: '5 gün önce.',
+                    timestamp: Date.now() - (5 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getDaysAgo(4),
+                    completed: true,
+                    hasMood: true,
+                    mood: 'easy',
+                    timestamp: Date.now() - (4 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getDaysAgo(3),
+                    completed: true,
+                    hasWriting: true,
+                    writingText: '3 gün önce.',
+                    timestamp: Date.now() - (3 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getDaysAgo(2),
+                    completed: true,
+                    hasMood: true,
+                    mood: 'hard',
+                    timestamp: Date.now() - (2 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getDaysAgo(1),
+                    completed: true,
+                    hasWriting: true,
+                    writingText: 'Dün çok yorgundum.',
+                    timestamp: Date.now() - (1 * 24 * 60 * 60 * 1000)
+                },
+                {
+                    date: getTodayString(),
+                    completed: true,
+                    hasMood: true,
+                    mood: 'normal',
+                    timestamp: Date.now()
+                }
+            ];
+
+            localStorage.setItem('night-app-sessions', JSON.stringify(testSessions));
+            showStatus('✅ 6 günlük veri oluşturuldu! Buton GÖRÜNÜR olmalı.', 'success');
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.className = 'status show';
+
+            if (type === 'warning') {
+                status.style.background = '#fff3e0';
+                status.style.color = '#e65100';
+            } else if (type === 'success') {
+                status.style.background = '#e8f5e9';
+                status.style.color = '#2e7d32';
+            }
+
+            status.innerHTML = `
+                <strong>${message}</strong><br>
+                🔄 Ana uygulamayı aç: <a href="http://localhost:5173" target="_blank">http://localhost:5173</a>
+            `;
+        }
+
+        function showCurrentData() {
+            const data = localStorage.getItem('night-app-sessions');
+            const sessions = data ? JSON.parse(data) : [];
+            const uniqueDays = new Set(sessions.map(s => s.date)).size;
+            const shouldShowButton = uniqueDays >= 3 && uniqueDays % 3 === 0;
+
+            const display = document.getElementById('dataDisplay');
+            display.style.display = 'block';
+            display.textContent = `Toplam session: ${sessions.length}\nFarklı gün sayısı: ${uniqueDays}\nButon görünür mü? ${shouldShowButton ? 'EVET ✅' : 'HAYIR ❌'}\n\n` +
+                JSON.stringify(sessions, null, 2);
+
+            const status = document.getElementById('status');
+            status.className = 'status show';
+            status.style.background = '#e3f2fd';
+            status.style.color = '#1565c0';
+            status.innerHTML = `📊 <strong>Mevcut veri:</strong> ${sessions.length} session, ${uniqueDays} farklı gün<br>
+                Buton durumu: ${shouldShowButton ? '✅ GÖRÜNÜR' : '❌ GİZLİ'}`;
+        }
+
+        function clearData() {
+            if (confirm('Tüm veriyi silmek istediğinden emin misin?')) {
+                localStorage.removeItem('night-app-sessions');
+                localStorage.removeItem('writing-draft'); // Clear draft too
+
+                const status = document.getElementById('status');
+                status.className = 'status show';
+                status.style.background = '#ffebee';
+                status.style.color = '#c62828';
+                status.innerHTML = '🗑️ <strong>Tüm veri silindi!</strong>';
+
+                document.getElementById('dataDisplay').style.display = 'none';
+            }
+        }
+
+        // Auto-show current data on load
+        window.onload = () => {
+            const data = localStorage.getItem('night-app-sessions');
+            if (data) {
+                showCurrentData();
+            }
+        };
+    </script>
+</body>
+
+</html>

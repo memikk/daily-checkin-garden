@@ -1,0 +1,145 @@
+:root {
+    /* Colors - "Calm & Intentional" */
+    --bg-color: #f7f7f7;
+    /* Softer, warm gray/white */
+    --text-primary: #333333;
+    /* Soft black, not harsh */
+    --text-secondary: #737373;
+    /* Neutral gray */
+    --accent-color: #8da399;
+    /* Muted Sage - kept as is, it's good */
+    --accent-light: #e8efed;
+    /* Very light sage for backgrounds/hover */
+
+    --border-color: #e5e5e5;
+    --input-bg: #ffffff;
+
+    /* Buttons */
+    --button-bg: #333333;
+    --button-text: #ffffff;
+    --button-hover: #4d4d4d;
+    --button-disabled: #cccccc;
+
+    /* Typography */
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    --font-size-base: 16px;
+    --line-height: 1.6;
+    /* Increased for breathability */
+
+    /* Spacing - "Breathable" */
+    --spacing-xs: 4px;
+    --spacing-sm: 12px;
+    --spacing-md: 20px;
+    --spacing-lg: 32px;
+    --spacing-xl: 48px;
+    --spacing-xxl: 80px;
+
+    /* Layout */
+    --max-width: 460px;
+    /* Slightly narrower for focus */
+    --border-radius: 12px;
+    /* Softer corners */
+    --transition-speed: 0.4s;
+    /* Slower, calmer transitions */
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-color: #1a1a1a;
+        --text-primary: #e5e5e5;
+        --text-secondary: #a3a3a3;
+        --accent-color: #6b8c82;
+        --accent-light: #2d3331;
+        --border-color: #333333;
+        --input-bg: #262626;
+
+        --button-bg: #e5e5e5;
+        --button-text: #1a1a1a;
+        --button-hover: #d4d4d4;
+        --button-disabled: #555555;
+    }
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-family);
+    background-color: var(--bg-color);
+    color: var(--text-primary);
+    line-height: var(--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    /* Align top for history scrolling */
+    min-height: 100vh;
+    padding-top: var(--spacing-xxl);
+    /* Top breathing room */
+}
+
+#root {
+    width: 100%;
+    max-width: var(--max-width);
+    padding: 0 var(--spacing-md) var(--spacing-xxl);
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+}
+
+input,
+textarea {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+/* Mood-based subtle background tones */
+.mood-bg-very-good {
+    background-color: #f9f9f7;
+}
+
+.mood-bg-good {
+    background-color: #f8f8f7;
+}
+
+.mood-bg-neutral {
+    background-color: #f7f7f7;
+}
+
+.mood-bg-hard {
+    background-color: #f7f7f8;
+}
+
+.mood-bg-very-hard {
+    background-color: #f6f6f7;
+}
+
+@media (prefers-color-scheme: dark) {
+    .mood-bg-very-good {
+        background-color: #1b1b1a;
+    }
+
+    .mood-bg-good {
+        background-color: #1a1a1a;
+    }
+
+    .mood-bg-neutral {
+        background-color: #1a1a1a;
+    }
+
+    .mood-bg-hard {
+        background-color: #1a1a1b;
+    }
+
+    .mood-bg-very-hard {
+        background-color: #191919;
+    }
+}

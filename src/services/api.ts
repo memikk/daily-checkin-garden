@@ -1,0 +1,67 @@
+
+import axios from 'axios';
+
+const API_URL = 'http://localhost:3001/api';
+
+export interface CheckInPayload {
+    date: string; // YYYY-MM-DD
+    content?: string;
+    mood?: string;
+    language?: string; // 'tr' | 'en'
+    weather?: string;
+}
+
+export interface GardenEntry {
+    id: number;
+    date: string;
+    content: string;
+    mood: string;
+    plant_id: number;
+    growth_stage: number;
+    ai_reflection?: string;
+}
+
+export const api = {
+    /**
+     * Get garden entries for a date range
+     */
+    getGarden: async (start?: string, end?: string): Promise<GardenEntry[]> => {
+        try {
+            const params = new URLSearchParams();
+            if (start) params.append('start', start);
+            if (end) params.append('end', end);
+
+            const response = await axios.get(`${API_URL}/garden?${params.toString()}`);
+            return response.data;
+        } catch (error) {
+            console.error('API Error (getGarden):', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Submit a check-in
+     */
+    checkIn: async (payload: CheckInPayload) => {
+        try {
+            const response = await axios.post(`${API_URL}/check-in`, payload);
+            return response.data;
+        } catch (error) {
+            console.error('API Error (checkIn):', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Generate AI Report (Legacy/Full)
+     */
+    generateReport: async (entries: any[]) => {
+        try {
+            const response = await axios.post(`${API_URL}/ai/report`, { entries });
+            return response.data;
+        } catch (error) {
+            console.error('API Error (generateReport):', error);
+            throw error;
+        }
+    }
+};

@@ -1,0 +1,519 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        color: #4a3f35;
+        min-height: 100vh;
+        font-size: 16px;
+        line-height: 1.6;
+
+        background: linear-gradient(135deg, #faf4ee 0%, #f5e8da 50%, #f0ddc9 100%);
+        background-image:
+            linear-gradient(135deg, #faf4ee 0%, #f5e8da 50%, #f0ddc9 100%),
+            url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.018'/%3E%3C/svg%3E");
+        background-attachment: fixed;
+
+        --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+        --text-primary: #3d342b;
+        --text-secondary: #6e6158;
+        --text-tertiary: #a89e97;
+        --glass-bg: rgba(255, 250, 244, 0.68);
+        --glass-border: rgba(255, 255, 255, 0.52);
+        --glass-shadow: rgba(74, 63, 53, 0.03);
+        --glass-highlight: rgba(255, 255, 255, 0.75);
+        --btn-bg: rgba(255, 255, 255, 0.52);
+        --btn-border: rgba(255, 255, 255, 0.68);
+        --btn-text: #3d342b;
+        --btn-hover-bg: rgba(255, 255, 255, 0.72);
+        --accent-teal: #14b8a6;
+        --accent-purple: #7c3aed;
+        --accent-amber: #d97706;
+    }
+
+    body.bg-gradient {
+        background: linear-gradient(135deg, #fdf5ed 0%, #f9ede3 25%, #f5e6d8 50%, #f0ddc9 75%, #ead4bb 100%);
+        background-image:
+            linear-gradient(135deg, #fdf5ed 0%, #f9ede3 25%, #f5e6d8 50%, #f0ddc9 75%, #ead4bb 100%),
+            url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+        background-attachment: fixed;
+        --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-display: 'Playfair Display', Georgia, serif;
+        --text-primary: #3d342b;
+        --text-secondary: #6e6158;
+        --text-tertiary: #a89e97;
+        --glass-bg: rgba(255, 250, 244, 0.55);
+        --glass-border: rgba(255, 255, 255, 0.48);
+        --btn-bg: rgba(255, 255, 255, 0.45);
+    }
+
+    body.bg-midnight {
+        background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+        color: #e2e8f0;
+        background-image:
+            linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%),
+            url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+        background-attachment: fixed;
+        --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-display: 'Playfair Display', Georgia, serif;
+        --text-primary: #ffffff;
+        --text-secondary: #e2e8f0;
+        --text-tertiary: #cbd5e1;
+        --glass-bg: rgba(15, 23, 42, 0.88);
+        --glass-border: rgba(255, 255, 255, 0.14);
+        --glass-shadow: rgba(0, 0, 0, 0.4);
+        --glass-highlight: rgba(255, 255, 255, 0.06);
+        --btn-bg: rgba(51, 65, 85, 0.65);
+        --btn-border: rgba(148, 163, 184, 0.3);
+        --btn-text: #f8fafc;
+        --btn-hover-bg: rgba(71, 85, 105, 0.9);
+    }
+
+    body.bg-sunset {
+        background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 25%, #fdba74 50%, #fb7185 100%);
+        background-image:
+            linear-gradient(135deg, #ffedd5 0%, #fed7aa 25%, #fdba74 50%, #fb7185 100%),
+            url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+        background-attachment: fixed;
+        --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-display: 'Playfair Display', Georgia, serif;
+        --text-primary: #7c1830;
+        --text-secondary: #b91c3a;
+        --text-tertiary: #e11d48;
+        --glass-bg: rgba(255, 246, 244, 0.65);
+        --glass-border: rgba(255, 255, 255, 0.48);
+        --glass-shadow: rgba(124, 24, 48, 0.04);
+        --glass-highlight: rgba(255, 255, 255, 0.72);
+        --btn-bg: rgba(255, 255, 255, 0.45);
+        --btn-border: rgba(255, 220, 225, 0.6);
+        --btn-text: #7c1830;
+        --btn-hover-bg: rgba(255, 255, 255, 0.65);
+    }
+
+    body.bg-forest {
+        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%);
+        color: #14532d;
+        background-image:
+            linear-gradient(135deg, #f0fdf4 0%, #dcfce7 50%, #bbf7d0 100%),
+            url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+        background-attachment: fixed;
+        --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-display: 'Playfair Display', Georgia, serif;
+        --text-primary: #14532d;
+        --text-secondary: #166534;
+        --text-tertiary: #15803d;
+        --glass-bg: rgba(240, 253, 244, 0.62);
+        --glass-border: rgba(255, 255, 255, 0.48);
+        --glass-shadow: rgba(20, 83, 45, 0.04);
+        --glass-highlight: rgba(255, 255, 255, 0.72);
+        --btn-bg: rgba(255, 255, 255, 0.45);
+        --btn-border: rgba(220, 252, 231, 0.65);
+        --btn-text: #14532d;
+        --btn-hover-bg: rgba(255, 255, 255, 0.65);
+    }
+
+    body.bg-ocean {
+        background: linear-gradient(135deg, #ecfeff 0%, #cffafe 50%, #a5f3fc 100%);
+        color: #164e63;
+        background-image:
+            linear-gradient(135deg, #ecfeff 0%, #cffafe 50%, #a5f3fc 100%),
+            url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+        background-attachment: fixed;
+        --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        --font-display: 'Playfair Display', Georgia, serif;
+        --text-primary: #164e63;
+        --text-secondary: #0e7490;
+        --text-tertiary: #0891b2;
+        --glass-bg: rgba(236, 254, 255, 0.62);
+        --glass-border: rgba(255, 255, 255, 0.48);
+        --glass-shadow: rgba(22, 78, 99, 0.04);
+        --glass-highlight: rgba(255, 255, 255, 0.72);
+        --btn-bg: rgba(255, 255, 255, 0.45);
+        --btn-border: rgba(207, 250, 254, 0.65);
+        --btn-text: #164e63;
+        --btn-hover-bg: rgba(255, 255, 255, 0.65);
+    }
+
+    /* ── Dark Mode overlay ─────────────────────────────────────────────── */
+    body.dark {
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-tertiary: #94a3b8;
+        --glass-bg: rgba(15, 23, 42, 0.82);
+        --glass-border: rgba(255, 255, 255, 0.1);
+        --glass-shadow: rgba(0, 0, 0, 0.4);
+        --glass-highlight: rgba(255, 255, 255, 0.05);
+        --btn-bg: rgba(30, 41, 59, 0.7);
+        --btn-border: rgba(100, 116, 139, 0.35);
+        --btn-text: #e2e8f0;
+        --btn-hover-bg: rgba(51, 65, 85, 0.85);
+        --accent-teal: #2dd4bf;
+        --accent-purple: #a78bfa;
+        --accent-amber: #fbbf24;
+        color: #f1f5f9;
+    }
+
+    body.dark:not(.bg-midnight):not(.bg-sunset):not(.bg-forest):not(.bg-ocean):not(.bg-gradient) {
+        background: linear-gradient(135deg, #0f172a 0%, #1a2235 50%, #0f172a 100%);
+        background-image:
+            linear-gradient(135deg, #0f172a 0%, #1a2235 50%, #0f172a 100%),
+            url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+        background-attachment: fixed;
+    }
+
+    body.dark .glass-card {
+        background: rgba(20, 30, 50, 0.78);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    body.dark .notebook-paper {
+        background: linear-gradient(to bottom, #1e2a3a 0%, #1a2535 100%);
+        border-left-color: rgba(45, 212, 191, 0.2);
+        background-image: repeating-linear-gradient(transparent,
+                transparent 31px,
+                rgba(45, 212, 191, 0.06) 31px,
+                rgba(45, 212, 191, 0.06) 32px);
+    }
+
+    #root {
+        width: 100%;
+        max-width: 30rem;
+        margin: 0 auto;
+        padding: max(2.5rem, env(safe-area-inset-top)) 1.25rem max(2rem, env(safe-area-inset-bottom));
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    input,
+    textarea {
+        font-family: inherit;
+        color: inherit;
+    }
+
+    ::-webkit-scrollbar {
+        width: 3px;
+        height: 3px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(120, 108, 97, 0.22);
+        border-radius: 2px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(120, 108, 97, 0.38);
+    }
+}
+
+@layer utilities {
+
+    .glass {
+        background-color: var(--glass-bg);
+        backdrop-filter: blur(20px) saturate(1.35);
+        -webkit-backdrop-filter: blur(20px) saturate(1.35);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        box-shadow:
+            0 1px 2px rgba(0, 0, 0, 0.04),
+            0 4px 16px rgba(0, 0, 0, 0.05),
+            0 12px 40px rgba(0, 0, 0, 0.04),
+            inset 0 1px 0 var(--glass-highlight);
+        transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.72);
+        backdrop-filter: blur(24px) saturate(1.5);
+        -webkit-backdrop-filter: blur(24px) saturate(1.5);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 1.5rem;
+        box-shadow:
+            0 2px 4px rgba(0, 0, 0, 0.03),
+            0 8px 24px rgba(0, 0, 0, 0.06),
+            0 20px 48px rgba(0, 0, 0, 0.05),
+            inset 0 1px 0 rgba(255, 255, 255, 0.88);
+        transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .notebook-paper {
+        position: relative;
+        background:
+            linear-gradient(to bottom, #fdfbf8 0%, #faf8f5 50%, #f8f6f3 100%);
+        border-radius: 0.5rem;
+        box-shadow:
+            0 2px 4px rgba(139, 92, 46, 0.07),
+            0 6px 16px rgba(139, 92, 46, 0.05),
+            inset 0 0 0 1px rgba(139, 92, 46, 0.07),
+            inset 0 1px 2px rgba(255, 255, 255, 0.5);
+        background-image: repeating-linear-gradient(transparent,
+                transparent 31px,
+                rgba(139, 92, 46, 0.07) 31px,
+                rgba(139, 92, 46, 0.07) 32px);
+        border-left: 2.5px solid rgba(209, 146, 117, 0.2);
+        padding-left: 2rem;
+    }
+
+    .font-display {
+        font-family: var(--font-display);
+    }
+
+    .font-body {
+        font-family: var(--font-body);
+    }
+
+    .transition-calm {
+        transition-property: all;
+        transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+        transition-duration: 300ms;
+    }
+
+    .btn-primary {
+        @apply transition-all duration-300 active:scale-[0.97] active:opacity-90;
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+        background-color: var(--btn-bg);
+        border: 1px solid var(--btn-border);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: var(--btn-text);
+        border-radius: 1.5rem;
+        box-shadow:
+            0 4px 14px var(--glass-shadow),
+            inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-primary:hover {
+        background-color: var(--btn-hover-bg);
+        box-shadow:
+            0 6px 20px var(--glass-shadow),
+            inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    .text-theme-primary {
+        color: var(--text-primary);
+        transition: color 0.3s ease;
+    }
+
+    .text-theme-secondary {
+        color: var(--text-secondary);
+        transition: color 0.3s ease;
+    }
+
+    .text-theme-tertiary {
+        color: var(--text-tertiary);
+        transition: color 0.3s ease;
+    }
+
+    .touch-feedback {
+        @apply transition-all duration-300 active:scale-[0.98];
+        transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .fade-silence {
+        opacity: 0.85;
+    }
+
+    @keyframes fadeUp {
+        0% {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeScale {
+        0% {
+            opacity: 0;
+            transform: scale(0.97);
+        }
+
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-up {
+        animation: fadeUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-fade-scale {
+        animation: fadeScale 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-enter {
+        animation: fadeUp 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .animate-exit {
+        animation: fadeScale 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .fade-in {
+        animation: fadeIn 600ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .slide-in {
+        animation: slideIn 500ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes float-orb {
+
+        0%,
+        100% {
+            transform: translateY(0px) scale(1);
+        }
+
+        50% {
+            transform: translateY(-6px) scale(1.03);
+        }
+    }
+
+    @keyframes breathe {
+
+        0%,
+        100% {
+            opacity: 0.55;
+            transform: scale(1);
+        }
+
+        50% {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+    }
+
+    .animate-breathe {
+        animation: breathe 3.5s ease-in-out infinite;
+    }
+
+    @keyframes shimmer-bg {
+        0% {
+            background-position: -200% center;
+        }
+
+        100% {
+            background-position: 200% center;
+        }
+    }
+
+    @keyframes shimmer {
+        0% {
+            transform: translateX(-100%);
+        }
+
+        100% {
+            transform: translateX(100%);
+        }
+    }
+
+    .shimmer {
+        background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.45) 50%,
+                transparent 100%);
+        background-size: 200% 100%;
+        animation: shimmer-bg 1.6s ease-in-out infinite;
+    }
+
+    @keyframes mood-pulse {
+
+        0%,
+        100% {
+            box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.0);
+        }
+
+        50% {
+            box-shadow: 0 0 0 6px rgba(20, 184, 166, 0.12);
+        }
+    }
+
+    @keyframes glow-ring {
+
+        0%,
+        100% {
+            box-shadow: 0 0 0 0 rgba(20, 184, 166, 0), 0 4px 20px rgba(20, 184, 166, 0.12);
+        }
+
+        50% {
+            box-shadow: 0 0 0 8px rgba(20, 184, 166, 0.06), 0 4px 28px rgba(20, 184, 166, 0.22);
+        }
+    }
+
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .fade-in,
+        .slide-in,
+        .animate-breathe,
+        .animate-fade-up,
+        .animate-fade-scale,
+        .animate-enter {
+            animation: none;
+        }
+    }
+}
