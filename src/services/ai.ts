@@ -259,7 +259,8 @@ export async function generateWeeklyReport(sessions: Session[], language: 'tr' |
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 30000);
 
-        const response = await fetch('http://localhost:3001/api/ai/weekly-report', {
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+        const response = await fetch(`${API_URL}/ai/weekly-report`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ entries, language }),
@@ -355,7 +356,8 @@ export async function generateReflection(entries: { date: string; content: strin
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
 
-        const response = await fetch('http://localhost:3001/api/ai/report', {
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+        const response = await fetch(`${API_URL}/ai/report`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

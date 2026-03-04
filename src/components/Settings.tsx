@@ -69,7 +69,8 @@ export function Settings({ onBack }: SettingsProps) {
         clearAllSessions();
         localStorage.removeItem('night-app-weekly-reports');
         try {
-            await fetch('http://localhost:3001/api/garden', { method: 'DELETE' });
+            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+            await fetch(`${API_URL}/garden`, { method: 'DELETE' });
         } catch (e) {
             console.warn('Could not clear garden DB (server may be offline):', e);
         }
