@@ -12,34 +12,34 @@ export function LanguageSelector({ onSelectLanguage }: LanguageSelectorProps) {
         <div className="flex flex-col items-center justify-center min-h-[80vh] animate-fade-scale px-6">
             <div className="w-full max-w-xs text-center space-y-10">
 
-                {/* App icon */}
-                <div className="space-y-4">
-                    <div
-                        className="w-24 h-24 mx-auto rounded-3xl flex items-center justify-center text-5xl shadow-xl"
-                        style={{
-                            background: 'linear-gradient(135deg, #d4f0d0, #a8e8c0, #6ddbb0)',
-                            boxShadow: '0 16px 48px rgba(20,184,166,0.25), 0 4px 16px rgba(0,0,0,0.08)',
-                            animation: 'float-orb 5s ease-in-out infinite',
-                        }}
-                    >
-                        🌱
+                {/* App icon & Intro */}
+                <div className="space-y-6">
+                    <div className="relative mx-auto w-28 h-28">
+                        <div
+                            className="absolute inset-0 rounded-full filter blur-xl opacity-60 animate-pulse"
+                            style={{ background: 'radial-gradient(circle, rgba(20,184,166,0.6) 0%, transparent 70%)' }}
+                        ></div>
+                        <img
+                            src="/icon.png"
+                            alt="Auracale Logo"
+                            className="relative w-full h-full object-cover rounded-[2rem] shadow-2xl z-10"
+                            style={{ animation: 'float-orb 5s ease-in-out infinite' }}
+                        />
                     </div>
-                    <div>
-                        <h1 className="text-2xl font-bold text-theme-primary tracking-tight">
-                            Mindful Journal
+                    <div className="space-y-3">
+                        <h1 className="text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-indigo-500">
+                            Auracale
                         </h1>
-                        <p
-                            className="text-sm font-light mt-1"
-                            style={{ color: 'var(--text-tertiary)', opacity: 0.8 }}
-                        >
-                            Your daily reflection space
-                        </p>
-                        <p
-                            className="text-xs font-light mt-0.5"
-                            style={{ color: 'var(--text-tertiary)', opacity: 0.55 }}
-                        >
-                            Günlük düşünce alanın
-                        </p>
+                        <div className="space-y-2 px-2">
+                            <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                                Your daily emotional compass.
+                                <br /><span className="text-xs font-light opacity-80">Record moods, reflect with AI, and grow your inner garden.</span>
+                            </p>
+                            <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                                Günlük duygusal pusulanız.
+                                <br /><span className="text-xs font-light opacity-80">Ruh halini kaydet, AI ile düşün ve bahçeni büyüt.</span>
+                            </p>
+                        </div>
                     </div>
                 </div>
 
