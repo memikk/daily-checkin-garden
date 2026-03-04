@@ -259,7 +259,7 @@ export async function generateWeeklyReport(sessions: Session[], language: 'tr' |
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 30000);
 
-        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+        const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
         const response = await fetch(`${API_URL}/ai/weekly-report`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -356,7 +356,7 @@ export async function generateReflection(entries: { date: string; content: strin
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
 
-        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+        const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
         const response = await fetch(`${API_URL}/ai/report`, {
             method: 'POST',
             headers: {

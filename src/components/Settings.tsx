@@ -69,7 +69,7 @@ export function Settings({ onBack }: SettingsProps) {
         clearAllSessions();
         localStorage.removeItem('night-app-weekly-reports');
         try {
-            const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+            const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
             await fetch(`${API_URL}/garden`, { method: 'DELETE' });
         } catch (e) {
             console.warn('Could not clear garden DB (server may be offline):', e);

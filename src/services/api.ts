@@ -1,7 +1,9 @@
 import axios from 'axios';
 
-// Use production URL if available, fallback to localhost for local dev
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+// Use strict production URL to prevent Vercel environment variable typos
+const API_URL = import.meta.env.PROD
+    ? 'https://auracale-app.onrender.com/api'
+    : 'http://localhost:3001/api';
 
 export interface CheckInPayload {
     date: string; // YYYY-MM-DD
