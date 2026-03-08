@@ -53,6 +53,17 @@ export function initDB() {
         )
     `);
 
+    // 4. Whispers (Anonymous Community Empathy Network)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS whispers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            content TEXT NOT NULL,
+            mood TEXT NOT NULL,
+            language TEXT, -- 'tr' or 'en'
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
     // Seed Plants if empty
     const count = db.prepare('SELECT count(*) as count FROM plants').get();
     if (count.count === 0) {

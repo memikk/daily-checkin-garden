@@ -20,6 +20,7 @@ import { GardenCalendar } from './Garden/GardenCalendar';
 import { DayDetailModal } from './Garden/DayDetailModal';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useCommunityPulse } from '../services/useCommunityPulse';
+import { WhisperingTree } from './Garden/WhisperingTree';
 import type { GardenEntry } from '../services/api';
 
 interface GardenScreenProps {
@@ -479,12 +480,21 @@ export function GardenScreen({ onBack }: GardenScreenProps) {
                 style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             >
                 {/* ── Global Aura Indicator ── */}
-                <GlobalAura isNight={theme.isNight} />
+                <div className="mb-4">
+                    <GlobalAura isNight={theme.isNight} />
+                </div>
 
-                <GardenCalendar
-                    onSelectDay={setSelectedDay}
-                    isNight={theme.isNight}
-                />
+                {/* ── The Whispering Tree (Flagship Community Feature) ── */}
+                <div className="flex justify-center mt-4 mb-8 z-[30] relative pointer-events-auto">
+                    <WhisperingTree currentMood="calm" />
+                </div>
+
+                <div className="relative z-10 w-full mb-12">
+                    <GardenCalendar
+                        onSelectDay={setSelectedDay}
+                        isNight={theme.isNight}
+                    />
+                </div>
             </div>
 
             {/* Day Detail Modal - Fixed at Screen Level */}

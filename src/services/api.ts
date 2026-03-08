@@ -65,5 +65,35 @@ export const api = {
             console.error('API Error (generateReport):', error);
             throw error;
         }
+    },
+
+    /**
+     * Fetch a random whisper from the community
+     */
+    fetchRandomWhisper: async (mood?: string) => {
+        try {
+            const params = new URLSearchParams();
+            if (mood) params.append('mood', mood);
+            params.append('language', 'tr');
+
+            const response = await axios.get(`${API_URL}/whispers/random?${params.toString()}`);
+            return response.data;
+        } catch (error: any) {
+            if (error.response?.status === 404) return null; // No whispers yet
+            throw error;
+        }
+    },
+
+    /**
+     * Post an anonymous whisper to the community
+     */
+    postWhisper: async (content: string, mood: string) => {
+        try {
+            await axios.post(`${API_URL}/whispers`, { content, mood, language: 'tr' });
+            return true;
+        } catch (error) {
+            console.error('Failed to post whisper', error);
+            return false;
+        }
     }
 };

@@ -290,6 +290,73 @@ app.post('/api/check-in', async (req, res) => {
 });
 
 /**
+ * ==========================================
+ * THE WHISPERING TREE (Community Empathy)
+ * ==========================================
+ */
+
+/**
+ * POST /api/whispers
+ * Leave an anonymous message for the community
+ */
+app.post('/api/whispers', (req, res) => {
+    try {
+        const { content, mood, language } = req.body;
+
+        if (!content || !mood) {
+            return res.status(400).json({ error: 'Content and mood are required' });
+        }
+
+        const stmt = db.prepare('INSERT INTO whispers (content, mood, language) VALUES (?, ?, ?)');
+        const info = stmt.run(content, mood, language || 'en');
+
+        res.json({ success: true, id: info.lastInsertRowid });
+    } catch (err) {
+        console.error('Error saving whisper:', err);
+        res.status(500).json({ error: 'Failed to save whisper' });
+    }
+});
+
+/**
+ * GET /api/whispers/random
+ * Fetch a random whisper. Optionally filter by mood or language.
+ */
+app.get('/api/whispers/random', (req, res) => {
+    try {
+        const { mood, language } = req.query;
+
+        let query = 'SELECT * FROM whispers';
+        const params = [];
+        const conditions = [];
+
+        if (mood) {
+            conditions.push('mood = ?');
+            params.push(mood);
+        }
+        if (language) {
+            conditions.push('language = ?');
+            params.push(language);
+        }
+
+        if (conditions.length > 0) {
+            query += ' WHERE ' + conditions.join(' AND ');
+        }
+
+        query += ' ORDER BY RANDOM() LIMIT 1';
+
+        const whisper = db.prepare(query).get(...params);
+
+        if (!whisper) {
+            return res.status(404).json({ message: 'No whisper found matching criteria' });
+        }
+        res.json(whisper);
+    } catch (err) {
+        console.error('Error fetching random whisper:', err);
+        res.status(500).json({ error: 'Failed to fetch whisper' });
+    }
+});
+
+/**
  * POST /api/ai/report
  * 
  * Generate AI reflection based on past entries
