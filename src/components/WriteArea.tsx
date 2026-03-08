@@ -82,7 +82,7 @@ export function WriteArea({ onSubmit }: WriteAreaProps) {
         const ta = textareaRef.current;
         if (!ta) return;
         ta.style.height = 'auto';
-        ta.style.height = `${Math.max(ta.scrollHeight, 130)} px`;
+        ta.style.height = `${Math.max(ta.scrollHeight, 130)}px`;
     }, [note]);
 
     const handleSubmit = () => {
@@ -122,7 +122,7 @@ export function WriteArea({ onSubmit }: WriteAreaProps) {
                     <div
                         className="absolute inset-0 rounded-full pointer-events-none"
                         style={{
-                            background: `radial - gradient(circle, ${greeting.accent} 0 %, transparent 72 %)`,
+                            background: `radial-gradient(circle, ${greeting.accent} 0%, transparent 72%)`,
                             animation: 'breathe 4s ease-in-out infinite',
                             transform: 'scale(1.6)',
                         }}
@@ -181,8 +181,7 @@ export function WriteArea({ onSubmit }: WriteAreaProps) {
 
             {/* ── Writing Area — slides in after mood ── */}
             <div
-                className={`transition - all duration - 500 ease - out overflow - hidden ${mood ? 'max-h-[700px] opacity-100 translate-y-0' : 'max-h-0 opacity-0 translate-y-3'
-                    } `}
+                className={`transition-all duration-500 ease-out overflow-hidden ${mood ? 'max-h-[700px] opacity-100 translate-y-0' : 'max-h-0 opacity-0 translate-y-3'}`}
             >
                 <div className="space-y-3">
                     {/* Textarea card */}
@@ -215,7 +214,7 @@ export function WriteArea({ onSubmit }: WriteAreaProps) {
                         />
                         {charCount > 0 && (
                             <span
-                                className={`absolute bottom - 3 right - 4 text - xs font - mono transition - colors ${charWarning} `}
+                                className={`absolute bottom-3 right-4 text-xs font-mono transition-colors ${charWarning}`}
                             >
                                 {charCount}
                             </span>
