@@ -4,13 +4,30 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const model = genAI.getGenerativeModel({
+
+// Separate model instances with appropriate token limits per function
+// analyzeEntry: only needs a small JSON (~50 tokens actual output)
+const analyzeModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
-    generationConfig: {
-        temperature: 0.8,
-        maxOutputTokens: 8192,
-    }
+    generationConfig: { temperature: 0.5, maxOutputTokens: 150 }
 });
+
+// generatePerspective: 6-10 sentence paragraph (~300 tokens)
+const perspectiveModel = genAI.getGenerativeModel({
+    model: 'gemini-2.5-flash',
+    generationConfig: { temperature: 0.85, maxOutputTokens: 400 }
+});
+
+// generateWeeklyReportAI: structured JSON with several arrays (~500 tokens)
+const weeklyModel = genAI.getGenerativeModel({
+    model: 'gemini-2.5-flash',
+    generationConfig: { temperature: 0.75, maxOutputTokens: 600 }
+});
+
+// Simple in-memory cache for analyzeEntry (resets on server restart)
+// Key: "content|mood|language", Value: AI result
+const analyzeCache = new Map();
+const CACHE_MAX_SIZE = 100;
 
 
 /**
@@ -39,9 +56,16 @@ Return ONLY the JSON. No explanation, no markdown fences.`;
 
     const userPrompt = `Content: "${content || ''}"\nMood: ${mood || 'unknown'}`;
 
+    // Cache check — skip Gemini if we've seen the same content+mood+language recently
+    const cacheKey = `${(content || '').slice(0, 120)}|${mood || ''}|${language}`;
+    if (analyzeCache.has(cacheKey)) {
+        console.log('✅ GEMINI ANALYSIS: cache hit, skipping API call');
+        return analyzeCache.get(cacheKey);
+    }
+
     try {
         console.log('🚀 GEMINI ANALYSIS STARTED');
-        const result = await model.generateContent([
+        const result = await analyzeModel.generateContent([
             { text: systemPrompt },
             { text: userPrompt }
         ]);
@@ -52,7 +76,14 @@ Return ONLY the JSON. No explanation, no markdown fences.`;
         text = text.replace(/```json/g, '').replace(/```/g, '').trim();
 
         console.log('📝 Raw Analysis:', text);
-        return JSON.parse(text);
+        const parsed = JSON.parse(text);
+
+        // Store in cache (evict oldest if too large)
+        if (analyzeCache.size >= CACHE_MAX_SIZE) {
+            analyzeCache.delete(analyzeCache.keys().next().value);
+        }
+        analyzeCache.set(cacheKey, parsed);
+        return parsed;
 
     } catch (error) {
         console.error('❌ GEMINI ANALYSIS FAILED:', error);
@@ -138,7 +169,7 @@ If there is not enough meaningful data:
         console.log('🚀 GEMINI REQUEST STARTED (Perspective)');
         console.log('Language:', lang);
 
-        const result = await model.generateContent([
+        const result = await perspectiveModel.generateContent([
             { text: systemPrompt },
             { text: userPrompt }
         ]);
@@ -204,7 +235,7 @@ Do NOT include markdown, code fences, or any text outside the JSON.`;
         console.log('Language:', lang);
         console.log('Entries count:', entries.length);
 
-        const result = await model.generateContent([
+        const result = await weeklyModel.generateContent([
             { text: systemPrompt },
             { text: userPrompt }
         ]);
