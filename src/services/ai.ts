@@ -257,7 +257,7 @@ export async function generateWeeklyReport(sessions: Session[], language: 'tr' |
     try {
         console.log('🚀 [Frontend] Calling /api/ai/weekly-report...');
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 30000);
+        const timeoutId = setTimeout(() => controller.abort(), 60000); // Extended to 60s for full thinking budget
 
         const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
         const response = await fetch(`${API_URL}/ai/weekly-report`, {
@@ -299,7 +299,7 @@ export async function generateWeeklyReport(sessions: Session[], language: 'tr' |
 export async function generateReflection(entries: { date: string; content: string }[], language: 'tr' | 'en' = 'en'): Promise<string> {
     console.log('🚀 [Frontend] Calling backend API for reflection...');
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    const timeoutId = setTimeout(() => controller.abort(), 45000); // Extended to 45s for full thinking budget
 
     const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
     const response = await fetch(`${API_URL}/ai/report`, {

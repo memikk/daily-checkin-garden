@@ -12,21 +12,31 @@ const analyzeModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
     generationConfig: {
         temperature: 0.5,
-        maxOutputTokens: 150,
+        maxOutputTokens: 200,
+        responseMimeType: "application/json",
         thinkingConfig: { thinkingBudget: 0 }
     }
 });
 
-// generatePerspective: thoughtful reflective paragraph — no output token cap, let the model respond fully
+// generatePerspective: thoughtful reflective paragraph
+// Budget: enough for rich thought + 10-15 sentences of output, safely bounded to avoid runaway costs
 const perspectiveModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
-    generationConfig: { temperature: 0.9 }
+    generationConfig: {
+        temperature: 0.9,
+        maxOutputTokens: 2500
+    }
 });
 
-// generateWeeklyReportAI: structured JSON — no output token cap, let the model respond fully
+// generateWeeklyReportAI: structured JSON 
+// Use application/json to prevent markdown wrappers and ensure valid syntax
 const weeklyModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
-    generationConfig: { temperature: 0.8 }
+    generationConfig: {
+        temperature: 0.8,
+        responseMimeType: "application/json",
+        maxOutputTokens: 3500
+    }
 });
 
 // Simple in-memory cache for analyzeEntry (resets on server restart)
