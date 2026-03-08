@@ -1,8 +1,6 @@
 import { useState, useEffect } from "react";
 import { WriteArea } from "./components/WriteArea";
 import { AIResponse } from "./components/AIResponse";
-import { MoodSelection } from "./components/MoodSelection";
-import { MoodActions } from "./components/MoodActions";
 import { QuietThought } from "./components/QuietThought";
 import { CompletedState } from "./components/CompletedState";
 import { Calendar } from "./components/Calendar";
@@ -22,7 +20,6 @@ import {
 } from "./services/ai";
 import {
     isTodayCompleted,
-    saveMoodSession,
     saveCheckInSession,
     getAllSessions,
     getLastSevenDays,
@@ -35,8 +32,9 @@ import { useLanguage, hasLanguagePreference } from "./contexts/LanguageContext";
 import { useBackground } from "./contexts/BackgroundContext";
 import { type Language } from "./services/i18n";
 
-type AppState = "language-select" | "initial" | "writing" | "mood-select" | "mood-actions" | "response" | "loading" | "completed" | "calendar" | "day-detail" | "perspective-archive" | "settings" | "weekly-report" | "weekly-report-loading" | "report-history" | "garden";
-type Mood = 'easy' | 'normal' | 'hard' | 'very-hard';
+type AppState = "language-select" | "writing" | "response" | "loading" | "completed" | "calendar" | "day-detail" | "perspective-archive" | "settings" | "weekly-report" | "weekly-report-loading" | "report-history" | "garden";
+
+
 
 declare global {
     interface Window {
@@ -47,10 +45,9 @@ declare global {
 function App() {
     const { t, language, setLanguage } = useLanguage();
     const { backgroundStyle } = useBackground();
-    const [state, setState] = useState<AppState>("initial");
+    const [state, setState] = useState<AppState>("writing");
     const [previousState, setPreviousState] = useState<AppState>("writing");
     const [aiResponse, setAiResponse] = useState<AIResponseData | null>(null);
-    const [selectedMood, setSelectedMood] = useState<Mood | null>(null);
     const [moodResponseText, setMoodResponseText] = useState<string>("");
     const [selectedSession, setSelectedSession] = useState<Session | null>(null);
     const [weeklyReportData, setWeeklyReportData] = useState<WeeklyReportData | null>(null);
@@ -80,76 +77,6 @@ function App() {
         setLoading(false);
     }, []);
 
-    // Expose test data creator to console
-    useEffect(() => {
-        (window as any).createTestData = () => {
-            const getDaysAgo = (days: number) => {
-                const date = new Date();
-                date.setDate(date.getDate() - days);
-                return date.toISOString().split('T')[0];
-            };
-
-            const getTodayString = () => new Date().toISOString().split('T')[0];
-
-            const testSessions: Session[] = [
-                {
-                    date: getDaysAgo(5),
-                    completed: true,
-                    hasWriting: true,
-                    writingText: 'Bugün biraz daha rahat bir gündü. Sabah erken kalktım ve spor yaptım, bu beni çok iyi hissettirdi. Öğleden sonra arkadaşlarımla kahve içtik ve uzun zamandır görmediğim insanlarla sohbet ettim. Bazen hayatın küçük anlarının ne kadar değerli olduğunu unutuyoruz. Bugün bunu hatırladım.',
-                    timestamp: Date.now() - (5 * 24 * 60 * 60 * 1000)
-                },
-                {
-                    date: getDaysAgo(4),
-                    completed: true,
-                    hasWriting: true,
-                    writingText: 'Bugün çok stresli bir gündü. İşte büyük bir proje teslim etmem gerekiyordu ve son dakikaya kadar çalıştım. Her şey yolunda gitti ama süreç gerçekten yorucuydu. Akşam eve geldiğimde kafamı dinlemek için müzik dinledim. Bazen kendime zaman ayırmayı unutuyorum, bu konuda daha dikkatli olmalıyım.',
-                    timestamp: Date.now() - (4 * 24 * 60 * 60 * 1000)
-                },
-                {
-                    date: getDaysAgo(3),
-                    completed: true,
-                    hasMood: true,
-                    mood: 'hard',
-                    timestamp: Date.now() - (3 * 24 * 60 * 60 * 1000)
-                },
-                {
-                    date: getDaysAgo(2),
-                    completed: true,
-                    hasWriting: true,
-                    writingText: 'Bugün kendimi çok mutlu hissettim. Sabah güneşli bir havayla uyandım ve bütün gün enerjim yüksekti. Ailemle birlikte dışarı çıktık, yemek yedik ve uzun bir yürüyüş yaptık. Bu tür günler bana hayatın ne kadar güzel olabileceğini hatırlatıyor. Keşke her gün böyle olsa.',
-                    timestamp: Date.now() - (2 * 24 * 60 * 60 * 1000)
-                },
-                {
-                    date: getDaysAgo(1),
-                    completed: true,
-                    hasWriting: true,
-                    writingText: 'Bugün biraz karışık duygular içindeyim. Sabah işe giderken trafik çok kötüydü ve geç kaldım. Ama öğleden sonra güzel bir haber aldım ve moralim düzeldi. Hayat bazen böyle, bir anda her şey değişebiliyor. Akşam eve geldiğimde kendime bir çay yaptım ve kitap okudum. Huzurlu bir akşam geçirdim.',
-                    timestamp: Date.now() - (1 * 24 * 60 * 60 * 1000)
-                },
-                {
-                    date: getTodayString(),
-                    completed: true,
-                    hasWriting: true,
-                    writingText: 'Bugün kendime bir söz verdim: Daha fazla anın tadını çıkaracağım. Geçmişe takılıp kalmak veya gelecek için endişelenmek yerine, şu anın güzelliğini görmeye çalışacağım. Bu farkındalık bana huzur veriyor.',
-                    timestamp: Date.now()
-                }
-            ];
-
-            console.log('💾 Saving new test data...');
-            localStorage.setItem('night-app-sessions', JSON.stringify(testSessions));
-            // Also clear any existing weekly report to force regeneration
-            const keys = Object.keys(localStorage);
-            keys.forEach(key => {
-                if (key.startsWith('weekly-report-')) {
-                    localStorage.removeItem(key);
-                }
-            });
-            console.log('✅ Test data created! 6 days of detailed entries.');
-            console.log('🔄 Reloading page...');
-            window.location.reload();
-        };
-    }, []);
 
     const handleViewReportHistory = () => {
         setState("report-history");
@@ -189,17 +116,7 @@ function App() {
         }
     };
 
-    const handleMoodSelect = (mood: Mood) => {
-        setSelectedMood(mood);
-        saveMoodSession(mood);
 
-        // Show mood action feedback
-        setState("mood-actions");
-    };
-
-    const handleCloseFromMoodActions = () => {
-        setState("completed");
-    };
 
     const handleCloseFromResponse = () => {
         setState("completed");
@@ -359,23 +276,6 @@ function App() {
                 </ViewTransition>
             )}
 
-            {state === "mood-select" && (
-                <ViewTransition>
-                    <MoodSelection
-                        onMoodSelected={handleMoodSelect}
-                        onBack={() => setState("initial")}
-                    />
-                </ViewTransition>
-            )}
-
-            {state === "mood-actions" && selectedMood && (
-                <ViewTransition>
-                    <MoodActions
-                        mood={selectedMood}
-                        onClose={handleCloseFromMoodActions}
-                    />
-                </ViewTransition>
-            )}
 
             {state === "loading" && (
                 <ViewTransition>
