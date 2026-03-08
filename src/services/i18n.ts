@@ -142,6 +142,17 @@ export interface Translations {
         dayPlural: string;
         seasons: Record<string, string>;
     };
+    // Onboarding
+    onboarding: {
+        slide1Title: string;
+        slide1Desc: string;
+        slide2Title: string;
+        slide2Desc: string;
+        slide3Title: string;
+        slide3Desc: string;
+        next: string;
+        start: string;
+    };
 }
 
 const tr: Translations = {
@@ -346,6 +357,16 @@ const tr: Translations = {
             autumn: 'Sonbahar',
         },
     },
+    onboarding: {
+        slide1Title: 'Zihnini Boşalt',
+        slide1Desc: 'Her akşam gününü gözden geçir, duygularını yazarak hafifle. İçindeki gürültüyü kelimelere dök.',
+        slide2Title: 'Emeğin Güvende',
+        slide2Desc: 'Tüm yazdıkların ve hislerin sadece senin cihazında kalır. Senin dışında kimse göremez.',
+        slide3Title: 'Bahçeni Büyüt',
+        slide3Desc: 'Yazdığın her gün zihin bahçene yeni bir tohum eker. Kendi duygusal ritmini keşfet.',
+        next: 'İleri →',
+        start: 'Hemen Başla',
+    },
 };
 
 const en: Translations = {
@@ -549,6 +570,16 @@ const en: Translations = {
             summer: 'Summer',
             autumn: 'Autumn',
         },
+    },
+    onboarding: {
+        slide1Title: 'Clear Your Mind',
+        slide1Desc: 'Review your day every evening, lighten your load by writing. Pour the inner noise into words.',
+        slide2Title: 'Your Data is Safe',
+        slide2Desc: 'Everything you write and feel stays purely on your device. Only you can see it.',
+        slide3Title: 'Grow Your Garden',
+        slide3Desc: 'Every day you write plants a new seed in your mind garden. Discover your emotional rhythm.',
+        next: 'Next →',
+        start: 'Start Now',
     },
 };
 

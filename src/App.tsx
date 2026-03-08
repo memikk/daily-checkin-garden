@@ -12,6 +12,7 @@ import { WeeklyReport } from "./components/WeeklyReport";
 import { WeeklyReportArchive } from "./components/WeeklyReportArchive";
 import { GardenScreen } from "./components/GardenScreen";
 import { ViewTransition } from "./components/ViewTransition";
+import { Onboarding } from "./components/Onboarding";
 import {
     generateAIResponse,
     generateWeeklyReport,
@@ -30,9 +31,8 @@ import {
 } from "./services/storage";
 import { useLanguage, hasLanguagePreference } from "./contexts/LanguageContext";
 import { useBackground } from "./contexts/BackgroundContext";
-import { type Language } from "./services/i18n";
 
-type AppState = "language-select" | "writing" | "response" | "loading" | "completed" | "calendar" | "day-detail" | "perspective-archive" | "settings" | "weekly-report" | "weekly-report-loading" | "report-history" | "garden";
+type AppState = "language-select" | "onboarding" | "writing" | "response" | "loading" | "completed" | "calendar" | "day-detail" | "perspective-archive" | "settings" | "weekly-report" | "weekly-report-loading" | "report-history" | "garden";
 
 
 
@@ -66,8 +66,12 @@ function App() {
 
     // Check language preference and today's completion on mount
     useEffect(() => {
+        const hasCompletedOnboarding = localStorage.getItem('hasCompletedOnboarding');
+
         if (!hasLanguagePreference()) {
             setState("language-select");
+        } else if (!hasCompletedOnboarding) {
+            setState("onboarding");
         } else if (isTodayCompleted()) {
             setState("completed");
         } else {
@@ -98,6 +102,14 @@ function App() {
         console.log('🛠️ Dev: createTestData() yazarak test verisi ekleyebilirsin');
     }, []);
 
+
+    const handleOnboardingComplete = () => {
+        if (isTodayCompleted()) {
+            setState("completed");
+        } else {
+            setState("writing");
+        }
+    };
 
     const handleViewReportHistory = () => {
         setState("report-history");
@@ -163,15 +175,6 @@ function App() {
 
     const handleBackFromArchive = () => {
         setState("completed");
-    };
-
-    const handleLanguageSelect = (lang: Language) => {
-        setLanguage(lang);
-        if (isTodayCompleted()) {
-            setState("completed");
-        } else {
-            setState("writing");
-        }
     };
 
     const handleOpenSettings = () => {
@@ -286,11 +289,25 @@ function App() {
         <div className="app-container">
             {state === "language-select" && (
                 <ViewTransition>
-                    <LanguageSelector onSelectLanguage={handleLanguageSelect} />
+                    <LanguageSelector
+                        onSelectLanguage={(lang) => {
+                            setLanguage(lang);
+                            const hasCompletedOnboarding = localStorage.getItem('hasCompletedOnboarding');
+                            if (!hasCompletedOnboarding) {
+                                setState("onboarding");
+                            } else {
+                                setState("writing");
+                            }
+                        }}
+                    />
                 </ViewTransition>
             )}
 
-            {/* InitialChoice removed - direct flow to WriteArea */}
+            {state === "onboarding" && (
+                <ViewTransition>
+                    <Onboarding onComplete={handleOnboardingComplete} />
+                </ViewTransition>
+            )}
 
             {state === "writing" && (
                 <ViewTransition>
