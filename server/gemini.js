@@ -172,7 +172,10 @@ Closing resonance:
 - End with a sentence that can gently linger, not instruct or resolve
 - Avoid questions at the end; use a soft statement instead
 
-IMPORTANT: Ensure your response is COMPLETE. Never end mid-sentence.
+URGENT FORMATTING RULE:
+- NEVER end your response mid-sentence.
+- ALWAYS end with a proper punctuation mark (., !, or ?).
+- Keep it concise enough that you do not run out of capacity.
 
 If there is not enough meaningful data:
 - Return an empty response
@@ -340,6 +343,24 @@ function validateResponse(text) {
 
     // Trim and clean
     text = text.trim();
+
+    // Check for cut-off sentences (safety filter or token limit aborts)
+    // If it doesn't end with a closing punctuation mark, find the last one and truncate.
+    if (!/[.!?]$/.test(text)) {
+        console.warn('⚠️ AI generated incomplete sentence. Trimming to last valid punctuation.');
+        const lastPunctuationIndex = Math.max(
+            text.lastIndexOf('.'),
+            text.lastIndexOf('!'),
+            text.lastIndexOf('?')
+        );
+
+        if (lastPunctuationIndex > 0) {
+            text = text.substring(0, lastPunctuationIndex + 1);
+        } else {
+            // If there's no punctuation at all, just append an ellipsis so it looks intentional
+            text += '...';
+        }
+    }
 
     return text;
 }

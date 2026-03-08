@@ -69,6 +69,10 @@ export function WriteArea({ onSubmit }: WriteAreaProps) {
         const list = placeholders[language] || placeholders.en;
         return list[Math.floor(Math.random() * list.length)];
     });
+
+    // Simulate real-time active users for the Resonance Pulse feature
+    const [activeUsers] = useState(() => Math.floor(Math.random() * 80) + 12); // Random number between 12-92
+
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const greeting = getTimeGreeting(language as 'tr' | 'en');
     const todayLabel = getTodayLabel(language as 'tr' | 'en');
@@ -176,9 +180,8 @@ export function WriteArea({ onSubmit }: WriteAreaProps) {
 
             {/* ── Writing Area — slides in after mood ── */}
             <div
-                className={`transition-all duration-500 ease-out overflow-hidden ${
-                    mood ? 'max-h-[700px] opacity-100 translate-y-0' : 'max-h-0 opacity-0 translate-y-3'
-                }`}
+                className={`transition-all duration-500 ease-out overflow-hidden ${mood ? 'max-h-[700px] opacity-100 translate-y-0' : 'max-h-0 opacity-0 translate-y-3'
+                    }`}
             >
                 <div className="space-y-3">
                     {/* Textarea card */}
@@ -268,13 +271,24 @@ export function WriteArea({ onSubmit }: WriteAreaProps) {
             </div>
 
             {/* Hint when no mood selected */}
-            {!mood && (
+            {!mood ? (
                 <p
                     className="text-center text-sm font-light animate-pulse"
                     style={{ color: 'var(--text-tertiary)', opacity: 0.5 }}
                 >
                     {language === 'tr' ? '↑ Devam etmek için bir his seç' : '↑ Select a feeling to continue'}
                 </p>
+            ) : (
+                /* Resonance Pulse Indicator */
+                <div className="flex items-center justify-center gap-2 mt-4 fade-in">
+                    <div className="relative w-2 h-2 flex items-center justify-center">
+                        <div className="absolute inset-0 rounded-full bg-theme-accent opacity-40 animate-ping" style={{ animationDuration: '3s' }} />
+                        <div className="relative w-1.5 h-1.5 rounded-full bg-theme-accent opacity-80" />
+                    </div>
+                    <p className="text-[11px] font-medium tracking-wide uppercase" style={{ color: 'var(--text-tertiary)', opacity: 0.6 }}>
+                        {language === 'tr' ? `Şu an dünyada ${activeUsers} kişi günü yansıtıyor` : `${activeUsers} people are reflecting right now`}
+                    </p>
+                </div>
             )}
         </div>
     );

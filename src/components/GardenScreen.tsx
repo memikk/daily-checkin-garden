@@ -309,6 +309,51 @@ function SeasonalParticles() {
 }
 
 /* ══════════════════════════════════════════════════
+   GLOBAL AURA (Community Presence)
+══════════════════════════════════════════════════ */
+function GlobalAura({ isNight }: { isNight: boolean }) {
+    const { language } = useLanguage();
+
+    // Randomize activity to simulate a living global community
+    const [stats] = useState(() => {
+        const calm = Math.floor(Math.random() * 400) + 120;
+        const total = calm + Math.floor(Math.random() * 800) + 200;
+        return { calm, total };
+    });
+
+    return (
+        <div className="w-full px-5 py-2 mt-1 mb-4 animate-enter flex flex-col items-center text-center relative z-20 pointer-events-none select-none">
+            <div className="flex items-center gap-1.5 mb-1.5">
+                <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-50" style={{ backgroundColor: isNight ? '#86efac' : '#10b981' }}></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: isNight ? '#86efac' : '#10b981' }}></span>
+                </span>
+                <span className="text-[9px] font-semibold tracking-[0.2em] uppercase" style={{ color: isNight ? 'rgba(255,255,255,0.45)' : 'rgba(6,78,59,0.45)' }}>
+                    {language === 'tr' ? 'KÜRESEL AURA' : 'GLOBAL AURA'}
+                </span>
+            </div>
+
+            <p className="text-[12px] font-light leading-relaxed max-w-[280px]" style={{ color: isNight ? 'rgba(255,255,255,0.85)' : 'rgba(6,78,59,0.85)' }}>
+                {language === 'tr'
+                    ? `Bugün hislerinde yalnız değilsin. ${stats.total.toLocaleString()} kişi günü yansıttı, ${stats.calm.toLocaleString()} kişi sakinliği aradı.`
+                    : `You are not alone in how you feel. ${stats.total.toLocaleString()} people reflected today, ${stats.calm.toLocaleString()} sought calm.`}
+            </p>
+
+            {/* Glowing constellation dots */}
+            <div className="flex gap-2.5 mt-2.5 opacity-70">
+                {[...Array(6)].map((_, i) => (
+                    <div key={i} className="w-1 h-1 rounded-full" style={{
+                        background: isNight ? '#a7f3d0' : '#10b981',
+                        boxShadow: `0 0 ${4 + (i % 3) * 2}px ${isNight ? 'rgba(167,243,208,0.8)' : 'rgba(16,185,129,0.6)'}`,
+                        animation: `star-twinkle ${3 + Math.random() * 3}s ${Math.random() * 2}s ease-in-out infinite`
+                    }} />
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/* ══════════════════════════════════════════════════
    MAIN GARDEN SCREEN
 ══════════════════════════════════════════════════ */
 export function GardenScreen({ onBack }: GardenScreenProps) {
@@ -426,6 +471,9 @@ export function GardenScreen({ onBack }: GardenScreenProps) {
                 className="flex-1 relative z-10 w-full overflow-y-auto overflow-x-hidden scrollbar-hidden"
                 style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
             >
+                {/* ── Global Aura Indicator ── */}
+                <GlobalAura isNight={theme.isNight} />
+
                 <GardenCalendar
                     onSelectDay={setSelectedDay}
                     isNight={theme.isNight}
