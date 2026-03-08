@@ -7,21 +7,38 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 // Separate model instances with appropriate token limits per function
 // analyzeEntry: only needs a small JSON (~50 tokens actual output)
+// thinkingBudget:0 disables internal reasoning tokens (not needed for simple JSON)
 const analyzeModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
-    generationConfig: { temperature: 0.5, maxOutputTokens: 150 }
+    generationConfig: {
+        temperature: 0.5,
+        maxOutputTokens: 150,
+        thinkingConfig: { thinkingBudget: 0 }
+    }
 });
 
-// generatePerspective: 6-10 sentence paragraph (~300 tokens)
+// generatePerspective: 6-10 sentences in Turkish/English
+// thinkingBudget:0 prevents ~600 thinking tokens from eating the output budget
+// 800 tokens = safe ceiling for 10 rich sentences in Turkish
 const perspectiveModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
-    generationConfig: { temperature: 0.85, maxOutputTokens: 400 }
+    generationConfig: {
+        temperature: 0.85,
+        maxOutputTokens: 800,
+        thinkingConfig: { thinkingBudget: 0 }
+    }
 });
 
-// generateWeeklyReportAI: structured JSON with several arrays (~500 tokens)
+// generateWeeklyReportAI: structured JSON with multiple string arrays
+// thinkingBudget:0 keeps output tokens free for the JSON content
+// 1000 tokens = safe ceiling for full JSON report in Turkish
 const weeklyModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
-    generationConfig: { temperature: 0.75, maxOutputTokens: 600 }
+    generationConfig: {
+        temperature: 0.75,
+        maxOutputTokens: 1000,
+        thinkingConfig: { thinkingBudget: 0 }
+    }
 });
 
 // Simple in-memory cache for analyzeEntry (resets on server restart)
@@ -176,10 +193,13 @@ If there is not enough meaningful data:
 
         const response = await result.response;
         console.log('✅ GEMINI RESPONSE RECEIVED');
+        console.log('📊 Finish reason:', response.candidates?.[0]?.finishReason);
+        console.log('📊 Token usage:', response.usageMetadata);
 
         let text = response.text();
         text = validateResponse(text);
 
+        console.log('📤 Final perspective text length:', text.length);
         console.log('📤 Final perspective text:', text);
         return text;
 
