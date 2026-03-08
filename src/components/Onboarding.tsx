@@ -58,11 +58,11 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
                         </div>
 
                         {/* Text Content */}
-                        <div className="space-y-4">
-                            <h1 className="text-3xl font-medium text-white/90 tracking-wide">
+                        <div className="space-y-4 px-2">
+                            <h1 className="text-3xl font-bold text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)] tracking-wide">
                                 {slides[currentSlide].title}
                             </h1>
-                            <p className="text-lg text-white/60 leading-relaxed max-w-[280px] mx-auto">
+                            <p className="text-lg text-white/95 font-medium leading-relaxed max-w-[280px] mx-auto drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] bg-black/10 px-4 py-3 rounded-2xl border border-white/5">
                                 {slides[currentSlide].desc}
                             </p>
                         </div>
@@ -78,8 +78,8 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onComplete }) => {
                         <div
                             key={idx}
                             className={`h-2 rounded-full transition-all duration-300 ${idx === currentSlide
-                                    ? 'w-8 bg-white/80'
-                                    : 'w-2 bg-white/20'
+                                ? 'w-8 bg-white/80'
+                                : 'w-2 bg-white/20'
                                 }`}
                         />
                     ))}

@@ -13,6 +13,7 @@ import { WeeklyReportArchive } from "./components/WeeklyReportArchive";
 import { GardenScreen } from "./components/GardenScreen";
 import { ViewTransition } from "./components/ViewTransition";
 import { Onboarding } from "./components/Onboarding";
+import { ToastManager, type ToastMessage, type ToastType } from "./components/Toast";
 import {
     generateAIResponse,
     generateWeeklyReport,
@@ -52,6 +53,16 @@ function App() {
     const [selectedSession, setSelectedSession] = useState<Session | null>(null);
     const [weeklyReportData, setWeeklyReportData] = useState<WeeklyReportData | null>(null);
     const [loading, setLoading] = useState(true);
+    const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+    const addToast = (text: string, type: ToastType = 'info') => {
+        const newToast = { id: Date.now().toString() + Math.random(), text, type };
+        setToasts(prev => [...prev, newToast]);
+    };
+
+    const removeToast = (id: string) => {
+        setToasts(prev => prev.filter(t => t.id !== id));
+    };
 
     // Apply background style to body
     useEffect(() => {
@@ -223,7 +234,7 @@ function App() {
         } catch (error) {
             const msg = error instanceof Error ? error.message : String(error);
             console.error('❌ Failed to generate weekly report:', msg);
-            alert(`❌ Haftalık rapor hatası:\n${msg}`);
+            addToast(`Haftalık rapor hatası:\n${msg}`, 'error');
             setState("completed");
         }
     };
@@ -275,7 +286,7 @@ function App() {
         } catch (error) {
             const msg = error instanceof Error ? error.message : String(error);
             console.error('❌ Perspective API failed:', msg);
-            alert(`❌ Perspektif hatası:\n${msg}`);
+            addToast(`Perspektif hatası:\n${msg}`, 'error');
             setState("completed");
         }
     };
@@ -287,6 +298,8 @@ function App() {
 
     return (
         <div className="app-container">
+            <ToastManager toasts={toasts} removeToast={removeToast} />
+
             {state === "language-select" && (
                 <ViewTransition>
                     <LanguageSelector
