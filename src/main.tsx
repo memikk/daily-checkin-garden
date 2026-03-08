@@ -7,6 +7,7 @@ import App from './App.tsx'
 import { LanguageProvider } from './contexts/LanguageContext'
 import { BackgroundProvider } from './contexts/BackgroundContext'
 import { ThemeProvider } from './contexts/ThemeContext'
+import { Analytics } from '@vercel/analytics/react'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error: Error | null }> {
   constructor(props: { children: ReactNode }) {
@@ -44,6 +45,7 @@ createRoot(document.getElementById('root')!).render(
         <BackgroundProvider>
           <ThemeProvider>
             <App />
+            <Analytics />
           </ThemeProvider>
         </BackgroundProvider>
       </LanguageProvider>
