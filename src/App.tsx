@@ -218,8 +218,9 @@ function App() {
             setState("weekly-report");
             console.log('✅ Weekly report generated and saved');
         } catch (error) {
-            console.error('❌ Failed to generate weekly report:', error);
-            alert('Failed to generate report. Please try again.');
+            const msg = error instanceof Error ? error.message : String(error);
+            console.error('❌ Failed to generate weekly report:', msg);
+            alert(`❌ Haftalık rapor hatası:\n${msg}`);
             setState("completed");
         }
     };
@@ -269,7 +270,9 @@ function App() {
             setMoodResponseText(perspective);
             setState("response");
         } catch (error) {
-            console.error('❌ Gemini API failed - going back to completed');
+            const msg = error instanceof Error ? error.message : String(error);
+            console.error('❌ Perspective API failed:', msg);
+            alert(`❌ Perspektif hatası:\n${msg}`);
             setState("completed");
         }
     };

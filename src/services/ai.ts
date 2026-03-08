@@ -269,7 +269,8 @@ export async function generateWeeklyReport(sessions: Session[], language: 'tr' |
         clearTimeout(timeoutId);
 
         if (!response.ok) {
-            throw new Error(`Backend returned ${response.status}`);
+            const errBody = await response.json().catch(() => ({}));
+            throw new Error(`HTTP ${response.status}: ${errBody.message || errBody.error || response.statusText}`);
         }
 
         const data = await response.json();
@@ -278,7 +279,7 @@ export async function generateWeeklyReport(sessions: Session[], language: 'tr' |
         const required = ['overallPattern', 'strengths', 'unattended', 'insight', 'guidance'] as const;
         for (const field of required) {
             if (!data[field] || !Array.isArray(data[field])) {
-                throw new Error(`Missing field: ${field}`);
+                throw new Error(`Invalid response: missing field '${field}'`);
             }
         }
 
@@ -286,108 +287,39 @@ export async function generateWeeklyReport(sessions: Session[], language: 'tr' |
         return { ...data, weekStart, weekEnd, totalDays };
 
     } catch (error) {
-        console.warn('⚠️ Weekly report backend failed, using data-aware fallback:', error);
-
-        const hasDifficultDays = sessions.some(s => ['very-hard', 'hard', 'exhausted', 'anxious'].includes(s.mood || ''));
-        const hasGoodDays = sessions.some(s => ['good', 'energetic', 'calm', 'okay', 'easy'].includes(s.mood || ''));
-        const hasWriting = sessions.some(s => s.hasWriting);
-
-        if (language === 'tr') {
-            return {
-                overallPattern: [
-                    `Bu hafta ${totalDays} gün kayıt tutuldu.`,
-                    hasWriting ? 'Yazma eylemine yer verildi.' : 'Bu hafta çoğunlukla ruh hali seçimleriyle geçti.',
-                    hasDifficultDays && hasGoodDays ? 'Hem zorlu hem de hafif anlar iç içe geçti.' : hasDifficultDays ? 'Ağırlıklı olarak yoğun bir hafta geçirildi.' : 'Genel olarak dengeli bir hafta geçirildi.'
-                ],
-                strengths: [
-                    'Bu hafta kaydettiklerin, kendine zaman ayırdığının göstergesi.',
-                    'Düzenli kayıt tutmak, öz farkındalık için güçlü bir temel oluşturuyor.'
-                ],
-                unattended: ['Bazı duygular yazıya dökülmemiş olabilir.'],
-                insight: ['Devam eden kayıtlar, ileride dönüp bakıldığında anlam kazanır.'],
-                guidance: ['Gelecek hafta, bir günün hangi anının sende en çok iz bıraktığını not etmeyi deneyebilirsin.'],
-                correlations: [],
-                weekStart, weekEnd, totalDays
-            };
-        }
-
-        return {
-            overallPattern: [
-                `You logged ${totalDays} day${totalDays !== 1 ? 's' : ''} this week.`,
-                hasWriting ? 'Writing was part of your week.' : 'Most entries were mood check-ins this week.',
-                hasDifficultDays && hasGoodDays ? 'Both heavier and lighter moments were present.' : hasDifficultDays ? 'It was a mostly intense week.' : 'Overall a balanced week.'
-            ],
-            strengths: [
-                'Your entries this week show you made space for self-reflection.',
-                'Consistent logging is a strong foundation for self-awareness.'
-            ],
-            unattended: ['Some emotions may have stayed unwritten this week.'],
-            insight: ['What you\'ve recorded holds more meaning than it may seem in the moment.'],
-            guidance: ['Next week, try noting which specific moment stayed with you the longest.'],
-            correlations: [],
-            weekStart, weekEnd, totalDays
-        };
+        const msg = error instanceof Error ? error.message : String(error);
+        console.error('❌ [Frontend] Weekly report failed:', msg);
+        throw new Error(msg);
     }
 }
 
 /**
  * Call backend API to generate AI reflection from calendar entries
  */
-const FALLBACK_REFLECTIONS = {
-    tr: [
-        "Bugün paylaştıkların, yüzeyde sakin görünse de altında derin bir akıntı taşıyor. Bazen hayatın hızı içinde kendi sesimizi duymakta zorlanabiliriz, ancak senin yazdıklarında kendine dönme ve anı yakalama çabası hissediliyor. Bu farkındalık anları, ileride dönüp baktığında sana yol gösterecek en değerli işaretler olacak. Kendine bu alanı tanıdığın için teşekkürler.",
-        "Yazdıklarında dikkat çeken bir dürüstlük ve açıklık var. Zorlukların içinden geçerken bile bir anlam arayışı içindesin ve bu, sahip olduğun içsel gücün bir yansıması. Belki bugün her şey çözülmedi ama duygularını kağıda dökmek, zihnindeki düğümleri gevşetmek için atılmış en büyük adım. Bu sürece güven.",
-        "Bugünün getirdiği duygular, geçici olsalar da sana dair kalıcı şeyler söylüyor. İfade ettiklerinde, hem bir kabulleniş hem de daha iyisi için bir umut var. Bu dengeyi korumak her zaman kolay değildir, ancak sen bunu başarıyorsun. Kendine şefkat göstermeyi unutma; bazen sadece 'buradayım' demek bile yeterlidir.",
-        "Satır aralarında, söylenenden fazlası var. Sanki bir yükü omuzlarından bırakıp, daha hafif bir adımla yarına hazırlanıyorsun. Bu yazma eylemi, sadece bir kayıt tutmak değil, aynı zamanda kendini onarmak için kullandığın güçlü bir araç. Bugün kendine yaptığın bu iyilik, zihinsel berraklığın için çok kıymetli."
-    ],
-    en: [
-        "What you've shared today, while seemingly calm on the surface, carries a deep undercurrent. Sometimes in the speed of life, we struggle to hear our own voice, but your writing shows an effort to return to yourself and capture the moment. These moments of awareness will be the most valuable signs guiding you when you look back. Thank you for giving yourself this space.",
-        "There is a striking honesty and openness in your writing. Even while moving through difficulties, you are in search of meaning, and this is a reflection of your inner strength. Perhaps everything wasn't resolved today, but pouring your emotions onto paper is the biggest step towards loosening the knots in your mind. Trust this process.",
-        "The emotions today brought, while temporary, say lasting things about you. In what you've expressed, there is both acceptance and hope for something better. Maintaining this balance isn't always easy, but you are managing it. Don't forget to show yourself compassion; sometimes just saying 'I am here' is enough.",
-        "Between the lines, there is more than what is said. It's as if you are laying down a burden from your shoulders and preparing for tomorrow with a lighter step. This act of writing is not just keeping a record, but a powerful tool you use to heal yourself. This kindness you did for yourself today is precious for your mental clarity."
-    ]
-};
-
 export async function generateReflection(entries: { date: string; content: string }[], language: 'tr' | 'en' = 'en'): Promise<string> {
-    try {
-        console.log('🚀 [Frontend] Calling backend API for reflection...');
-        // Try to fetch from backend
-        // Set a timeout to avoid long waits
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+    console.log('🚀 [Frontend] Calling backend API for reflection...');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-        const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
-        const response = await fetch(`${API_URL}/ai/report`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ entries, language }),
-            signal: controller.signal
-        });
-        clearTimeout(timeoutId);
+    const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
+    const response = await fetch(`${API_URL}/ai/report`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ entries, language }),
+        signal: controller.signal
+    });
+    clearTimeout(timeoutId);
 
-        if (!response.ok) {
-            throw new Error(`Backend returned error status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        if (!data.reflection) {
-            throw new Error('No reflection text in API response');
-        }
-
-        return data.reflection;
-
-    } catch (error) {
-        console.warn('⚠️ [Frontend] Backend unavailable or failed, using fallback reflection:', error);
-
-        // Use fallback
-        const reflections = FALLBACK_REFLECTIONS[language] || FALLBACK_REFLECTIONS.en;
-        const randomReflection = reflections[Math.floor(Math.random() * reflections.length)];
-
-        // Simulate a small delay for better UX
-        await new Promise(resolve => setTimeout(resolve, 1500));
-
-        return randomReflection;
+    if (!response.ok) {
+        const errBody = await response.json().catch(() => ({}));
+        throw new Error(`HTTP ${response.status}: ${errBody.message || errBody.error || response.statusText}`);
     }
+
+    const data = await response.json();
+    if (!data.reflection) {
+        throw new Error('No reflection text in API response');
+    }
+
+    console.log('✅ [Frontend] Reflection received');
+    return data.reflection;
 }

@@ -17,25 +17,16 @@ const analyzeModel = genAI.getGenerativeModel({
     }
 });
 
-// generatePerspective: thoughtful reflective paragraph
-// gemini-2.5-flash uses ~700 thinking tokens internally; total budget must cover:
-//   ~700 thinking + ~800 actual output = 1500 total
+// generatePerspective: thoughtful reflective paragraph — no output token cap, let the model respond fully
 const perspectiveModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
-    generationConfig: {
-        temperature: 0.9,
-        maxOutputTokens: 1500
-    }
+    generationConfig: { temperature: 0.9 }
 });
 
-// generateWeeklyReportAI: structured JSON with multiple rich arrays
-// ~700 thinking + ~1300 JSON output (Turkish strings are longer) = 2000 total
+// generateWeeklyReportAI: structured JSON — no output token cap, let the model respond fully
 const weeklyModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
-    generationConfig: {
-        temperature: 0.8,
-        maxOutputTokens: 2000
-    }
+    generationConfig: { temperature: 0.8 }
 });
 
 // Simple in-memory cache for analyzeEntry (resets on server restart)
