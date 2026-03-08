@@ -19,6 +19,7 @@ import { ViewTransition } from './ViewTransition';
 import { GardenCalendar } from './Garden/GardenCalendar';
 import { DayDetailModal } from './Garden/DayDetailModal';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useCommunityPulse } from '../services/useCommunityPulse';
 import type { GardenEntry } from '../services/api';
 
 interface GardenScreenProps {
@@ -314,12 +315,18 @@ function SeasonalParticles() {
 function GlobalAura({ isNight }: { isNight: boolean }) {
     const { language } = useLanguage();
 
-    // Randomize activity to simulate a living global community
-    const [stats] = useState(() => {
-        const calm = Math.floor(Math.random() * 400) + 120;
-        const total = calm + Math.floor(Math.random() * 800) + 200;
-        return { calm, total };
-    });
+    // Fetch real-time active users from backend
+    const activeUsers = useCommunityPulse();
+
+    // Estimate a calm ratio for the garden vibe, base it on the live users
+    const [stats, setStats] = useState({ calm: 4, total: activeUsers });
+
+    useEffect(() => {
+        setStats({
+            total: activeUsers,
+            calm: Math.max(1, Math.floor(activeUsers * 0.35)) // rough estimation that 35% sought calm
+        });
+    }, [activeUsers]);
 
     return (
         <div className="w-full px-5 py-2 mt-1 mb-4 animate-enter flex flex-col items-center text-center relative z-20 pointer-events-none select-none">

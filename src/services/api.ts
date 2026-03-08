@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 // Use strict production URL to prevent Vercel environment variable typos
-const API_URL = import.meta.env.PROD
+export const API_URL = import.meta.env.PROD
     ? 'https://auracale-app.onrender.com/api'
     : 'http://localhost:3001/api';
 
