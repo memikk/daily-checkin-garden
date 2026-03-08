@@ -6,8 +6,8 @@ dotenv.config();
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
 
 // Separate model instances with appropriate token limits per function
-// analyzeEntry: only needs a small JSON (~50 tokens actual output)
-// thinkingBudget:0 disables internal reasoning tokens (not needed for simple JSON)
+
+// analyzeEntry: JSON extraction — no thinking needed, keep minimal
 const analyzeModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
     generationConfig: {
@@ -17,27 +17,24 @@ const analyzeModel = genAI.getGenerativeModel({
     }
 });
 
-// generatePerspective: 6-10 sentences in Turkish/English
-// thinkingBudget:0 prevents ~600 thinking tokens from eating the output budget
-// 800 tokens = safe ceiling for 10 rich sentences in Turkish
+// generatePerspective: thoughtful reflective paragraph
+// gemini-2.5-flash uses ~700 thinking tokens internally; total budget must cover:
+//   ~700 thinking + ~800 actual output = 1500 total
 const perspectiveModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
     generationConfig: {
-        temperature: 0.85,
-        maxOutputTokens: 800,
-        thinkingConfig: { thinkingBudget: 0 }
+        temperature: 0.9,
+        maxOutputTokens: 1500
     }
 });
 
-// generateWeeklyReportAI: structured JSON with multiple string arrays
-// thinkingBudget:0 keeps output tokens free for the JSON content
-// 1000 tokens = safe ceiling for full JSON report in Turkish
+// generateWeeklyReportAI: structured JSON with multiple rich arrays
+// ~700 thinking + ~1300 JSON output (Turkish strings are longer) = 2000 total
 const weeklyModel = genAI.getGenerativeModel({
     model: 'gemini-2.5-flash',
     generationConfig: {
-        temperature: 0.75,
-        maxOutputTokens: 1000,
-        thinkingConfig: { thinkingBudget: 0 }
+        temperature: 0.8,
+        maxOutputTokens: 2000
     }
 });
 

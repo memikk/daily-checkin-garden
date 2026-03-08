@@ -77,6 +77,27 @@ function App() {
         setLoading(false);
     }, []);
 
+    // Dev helper — type createTestData() in browser console to inject 7 days of test sessions
+    useEffect(() => {
+        (window as any).createTestData = () => {
+            const ago = (days: number) => { const d = new Date(); d.setDate(d.getDate() - days); return d.toISOString().split('T')[0]; };
+            const sessions = [
+                { date: ago(6), completed: true, hasWriting: true, writingText: 'Bugün biraz daha rahat bir gündü. Sabah erken kalktım ve spor yaptım, bu beni çok iyi hissettirdi. Öğleden sonra arkadaşlarımla kahve içtik ve uzun zamandır görmediğim insanlarla sohbet ettim.', timestamp: Date.now() - 6 * 864e5 },
+                { date: ago(5), completed: true, hasWriting: true, writingText: 'Bugün çok stresli bir gündü. İşte büyük bir proje teslim etmem gerekiyordu ve son dakikaya kadar çalıştım. Her şey yolunda gitti ama süreç gerçekten yorucuydu. Kendime zaman ayırmayı unutuyorum.', timestamp: Date.now() - 5 * 864e5 },
+                { date: ago(4), completed: true, hasWriting: true, writingText: 'Bugün kendimi çok mutlu hissettim. Ailemle birlikte dışarı çıktık, yemek yedik ve uzun bir yürüyüş yaptık. Bu tür günler bana hayatın güzelliğini hatırlatıyor.', timestamp: Date.now() - 4 * 864e5 },
+                { date: ago(3), completed: true, hasWriting: true, writingText: 'Biraz karışık duygular içindeyim. Sabah işe giderken trafik kötüydü ama öğleden sonra güzel bir haber aldım. Akşam kendime bir çay yapıp kitap okudum.', timestamp: Date.now() - 3 * 864e5 },
+                { date: ago(2), completed: true, hasWriting: true, writingText: 'Yorgun ama tatmin dolu bir günün ardından kendimi hafif hissediyorum. Zor bir süreçten geçiyorum ama öğrendiklerimin farkındayım.', timestamp: Date.now() - 2 * 864e5 },
+                { date: ago(1), completed: true, hasWriting: true, writingText: 'Sessiz ve düşünceli bir gündü. Kendimle baş başa kalmak istedim. Kafamda dönen sorulara cevap aramak yerine sadece hissetmeyi seçtim.', timestamp: Date.now() - 864e5 },
+                { date: new Date().toISOString().split('T')[0], completed: true, hasWriting: true, writingText: 'Bugün huzurluyum. Küçük şeylerin farkındayım — kahvenin tadı, pencereden giren ışık. Bazen sadece burada olmak yeterli.', timestamp: Date.now() }
+            ];
+            localStorage.setItem('night-app-sessions', JSON.stringify(sessions));
+            Object.keys(localStorage).filter(k => k.startsWith('weekly-report-') || k === 'ai-perspectives').forEach(k => localStorage.removeItem(k));
+            console.log('✅ 7 günlük test verisi eklendi. Sayfa yenileniyor...');
+            window.location.reload();
+        };
+        console.log('🛠️ Dev: createTestData() yazarak test verisi ekleyebilirsin');
+    }, []);
+
 
     const handleViewReportHistory = () => {
         setState("report-history");
