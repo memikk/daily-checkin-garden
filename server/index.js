@@ -51,15 +51,21 @@ app.use(cors({
 app.use(express.json());
 
 // Configure Web Push
-const vapidPublicKey = process.env.VAPID_PUBLIC_KEY;
-const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
+const cleanKey = (key) => key ? key.replace(/[\s"']/g, '') : null;
+const vapidPublicKey = cleanKey(process.env.VAPID_PUBLIC_KEY);
+const vapidPrivateKey = cleanKey(process.env.VAPID_PRIVATE_KEY);
+
 if (vapidPublicKey && vapidPrivateKey) {
-    webpush.setVapidDetails(
-        'mailto:support@auracale.xyz',
-        vapidPublicKey,
-        vapidPrivateKey
-    );
-    console.log('📬 Web Push VAPID keys configured');
+    try {
+        webpush.setVapidDetails(
+            'mailto:support@auracale.xyz',
+            vapidPublicKey,
+            vapidPrivateKey
+        );
+        console.log('📬 Web Push VAPID keys configured');
+    } catch (err) {
+        console.error('🔥 VAPID Config Error:', err.message);
+    }
 } else {
     console.warn('⚠️ Web Push VAPID keys missing! Push notifications will not work.');
 }
