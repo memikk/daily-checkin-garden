@@ -8,58 +8,57 @@ interface SettingsProps {
     onBack: () => void;
 }
 
-// ── Toggle Switch Component ──────────────────────────────────────────────────
-function ToggleSwitch({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
-    return (
-        <button
-            role="switch"
-            aria-checked={on}
-            onClick={() => onChange(!on)}
-            className="relative flex-shrink-0 transition-all duration-300 active:scale-95"
-            style={{
-                width: 44,
-                height: 26,
-                borderRadius: 13,
-                background: on
-                    ? 'linear-gradient(135deg, #14b8a6, #0ea5e9)'
-                    : 'rgba(0,0,0,0.12)',
-                border: on ? '1.5px solid rgba(20,184,166,0.4)' : '1.5px solid rgba(0,0,0,0.1)',
-                boxShadow: on ? '0 2px 8px rgba(20,184,166,0.35)' : 'none',
-            }}
-        >
-            <div
-                className="absolute top-[2px] transition-all duration-300 rounded-full"
-                style={{
-                    width: 20,
-                    height: 20,
-                    left: on ? 20 : 2,
-                    background: 'white',
-                    boxShadow: '0 1px 4px rgba(0,0,0,0.18)',
-                }}
-            />
-        </button>
-    );
-}
-
-// ── Simple Row Item ──────────────────────────────────────────────────────────
-function SettingRow({ label, sub, children }: { label: string; sub?: string; children: React.ReactNode }) {
-    return (
-        <div className="flex items-center justify-between gap-3 py-0.5">
-            <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-theme-primary">{label}</p>
-                {sub && <p className="text-xs font-light mt-0.5" style={{ color: 'var(--text-tertiary)', opacity: 0.75 }}>{sub}</p>}
-            </div>
-            {children}
-        </div>
-    );
-}
-
+// ── Layout Components ──────────────────────────────────────────────────
 export function Settings({ onBack }: SettingsProps) {
-    const { language, setLanguage, t } = useLanguage();
+    const { language, t } = useLanguage();
     const { backgroundStyle, setBackgroundStyle } = useBackground();
-    const { isDarkMode, setIsDarkMode, fontSize, setFontSize } = useTheme();
+    const { setIsDarkMode, fontSize, setFontSize, fontFamily, setFontFamily } = useTheme();
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [exportDone, setExportDone] = useState(false);
+
+    // App Lock State
+    const [isLockEnabled, setIsLockEnabled] = useState(() => !!localStorage.getItem('daily-checkin-pin'));
+    const [tempPin, setTempPin] = useState('');
+    const [isSettingPin, setIsSettingPin] = useState(false);
+
+    // Reminder State
+    const [isReminderEnabled, setIsReminderEnabled] = useState(() => localStorage.getItem('daily-checkin-reminder-enabled') === 'true');
+    const [reminderTime, setReminderTime] = useState(() => localStorage.getItem('daily-checkin-reminder-time') || '20:00');
+
+    // Helper to convert VAPID key
+    const urlBase64ToUint8Array = (base64String: string) => {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding)
+            .replace(/\-/g, '+')
+            .replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    };
+
+    const syncPushSubscription = async (time: string) => {
+        try {
+            const registration = await navigator.serviceWorker.ready;
+            const subscription = await registration.pushManager.getSubscription();
+            if (subscription) {
+                const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
+                await fetch(`${API_URL}/subscribe`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        subscription,
+                        time,
+                        timezoneOffset: new Date().getTimezoneOffset()
+                    })
+                });
+            }
+        } catch (e) {
+            console.error('Failed to sync push subscription:', e);
+        }
+    };
 
     const handleDeleteAll = async () => {
         if (!confirmDelete) {
@@ -79,6 +78,7 @@ export function Settings({ onBack }: SettingsProps) {
     };
 
     const handleExportData = () => {
+        // ... (existing export logic)
         const sessions = getAllSessions();
         const reports = getWeeklyReports();
         const exportData = {
@@ -96,6 +96,115 @@ export function Settings({ onBack }: SettingsProps) {
         URL.revokeObjectURL(url);
         setExportDone(true);
         setTimeout(() => setExportDone(false), 3000);
+    };
+
+    const toggleAppLock = () => {
+        if (isLockEnabled) {
+            localStorage.removeItem('daily-checkin-pin');
+            setIsLockEnabled(false);
+            setTempPin('');
+        } else {
+            setIsSettingPin(true);
+        }
+    };
+
+    const handlePinInput = (num: number) => {
+        if (tempPin.length < 4) {
+            const newPin = tempPin + num;
+            setTempPin(newPin);
+            if (newPin.length === 4) {
+                localStorage.setItem('daily-checkin-pin', newPin);
+                setIsLockEnabled(true);
+                setTimeout(() => {
+                    setIsSettingPin(false);
+                    setTempPin('');
+                }, 300);
+            }
+        }
+    };
+
+    const toggleReminder = async () => {
+        const newValue = !isReminderEnabled;
+
+        if (newValue) {
+            // Turning ON
+            if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+                alert(language === 'tr' ? 'Tarayıcınız bildirimleri desteklemiyor.' : 'Your browser does not support notifications.');
+                return;
+            }
+
+            const permission = await Notification.requestPermission();
+            if (permission !== 'granted') {
+                alert(language === 'tr' ? 'Bildirim izni reddedildi.' : 'Notification permission denied.');
+                return;
+            }
+
+            try {
+                const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
+
+                // Fetch VAPID key
+                const vapidRes = await fetch(`${API_URL}/vapid-public-key`);
+                const { key } = await vapidRes.json();
+
+                // Subscribe
+                const registration = await navigator.serviceWorker.ready;
+                let subscription = await registration.pushManager.getSubscription();
+
+                if (!subscription) {
+                    subscription = await registration.pushManager.subscribe({
+                        userVisibleOnly: true,
+                        applicationServerKey: urlBase64ToUint8Array(key)
+                    });
+                }
+
+                // Send to backend
+                await fetch(`${API_URL}/subscribe`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        subscription,
+                        time: reminderTime,
+                        timezoneOffset: new Date().getTimezoneOffset()
+                    })
+                });
+
+                setIsReminderEnabled(true);
+                localStorage.setItem('daily-checkin-reminder-enabled', 'true');
+            } catch (e) {
+                console.error('Push registration error:', e);
+                alert(language === 'tr' ? 'Bildirim ayarlanırken bir hata oluştu.' : 'Failed to setup push notifications.');
+            }
+        } else {
+            // Turning OFF
+            setIsReminderEnabled(false);
+            localStorage.setItem('daily-checkin-reminder-enabled', 'false');
+
+            try {
+                const registration = await navigator.serviceWorker.ready;
+                const subscription = await registration.pushManager.getSubscription();
+                if (subscription) {
+                    const API_URL = import.meta.env.PROD ? 'https://auracale-app.onrender.com/api' : 'http://localhost:3001/api';
+                    await fetch(`${API_URL}/unsubscribe`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ endpoint: subscription.endpoint })
+                    });
+                    // We don't strictly *have* to pushManager.unsubscribe() here, 
+                    // just removing it from our DB stops the notifications.
+                }
+            } catch (e) {
+                console.error('Unsubscribe error:', e);
+            }
+        }
+    };
+
+    const handleTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newTime = e.target.value;
+        setReminderTime(newTime);
+        localStorage.setItem('daily-checkin-reminder-time', newTime);
+        if (isReminderEnabled) {
+            syncPushSubscription(newTime);
+        }
     };
 
     const sectionLabel = (text: string) => (
@@ -144,34 +253,29 @@ export function Settings({ onBack }: SettingsProps) {
 
             <div className="space-y-7">
 
-                {/* ── Appearance ── */}
+                {/* ── Theme & Atmosphere ── */}
                 <div className="space-y-4">
-                    {sectionLabel(language === 'tr' ? 'Görünüm' : 'Appearance')}
+                    {sectionLabel(language === 'tr' ? 'Tema & Atmosfer' : 'Theme & Atmosphere')}
 
                     <div
-                        className="rounded-2xl overflow-hidden"
+                        className="rounded-3xl overflow-hidden"
                         style={{
                             background: 'var(--glass-bg)',
-                            backdropFilter: 'blur(16px)',
+                            backdropFilter: 'blur(20px)',
                             border: '1px solid var(--glass-border)',
-                            boxShadow: '0 4px 16px var(--glass-shadow)',
+                            boxShadow: '0 4px 24px var(--glass-shadow)',
                         }}
                     >
-                        {/* Dark Mode row */}
-                        <div className="px-4 py-3.5 border-b" style={{ borderColor: 'rgba(0,0,0,0.05)' }}>
-                            <SettingRow
-                                label={language === 'tr' ? '🌙  Karanlık Mod' : '🌙  Dark Mode'}
-                                sub={language === 'tr' ? 'Koyu arka plan ve tonlar' : 'Dark background and tones'}
-                            >
-                                <ToggleSwitch on={isDarkMode} onChange={setIsDarkMode} />
-                            </SettingRow>
-                        </div>
-
                         {/* Font Size row */}
-                        <div className="px-4 py-3.5">
-                            <p className="text-sm font-medium text-theme-primary mb-2.5">
-                                {language === 'tr' ? '🔤  Yazı Boyutu' : '🔤  Font Size'}
-                            </p>
+                        <div className="px-5 py-4 border-b" style={{ borderColor: 'rgba(0,0,0,0.05)' }}>
+                            <div className="flex items-center gap-3 mb-3">
+                                <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(20,184,166,0.1)', color: '#14b8a6' }}>
+                                    <span className="text-sm">Aa</span>
+                                </div>
+                                <p className="text-sm font-medium text-theme-primary">
+                                    {language === 'tr' ? 'Yazı Boyutu' : 'Font Size'}
+                                </p>
+                            </div>
                             <div className="flex gap-2">
                                 {(['small', 'normal', 'large'] as const).map((size) => {
                                     const labels = {
@@ -188,7 +292,7 @@ export function Settings({ onBack }: SettingsProps) {
                                             style={{
                                                 background: isActive
                                                     ? 'linear-gradient(135deg, rgba(20,184,166,0.2), rgba(14,165,233,0.15))'
-                                                    : 'rgba(0,0,0,0.04)',
+                                                    : 'rgba(0,0,0,0.03)',
                                                 border: `1.5px solid ${isActive ? 'rgba(20,184,166,0.45)' : 'transparent'}`,
                                                 color: isActive ? 'var(--accent-teal, #14b8a6)' : 'var(--text-secondary)',
                                                 fontWeight: isActive ? 600 : 400,
@@ -200,86 +304,261 @@ export function Settings({ onBack }: SettingsProps) {
                                 })}
                             </div>
                         </div>
+
+                        {/* Typography Selection */}
+                        <div className="px-5 py-4 border-b" style={{ borderColor: 'rgba(0,0,0,0.05)' }}>
+                            <div className="flex items-center gap-3 mb-3">
+                                <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(236,72,153,0.1)', color: '#ec4899' }}>
+                                    <span className="text-sm">T</span>
+                                </div>
+                                <p className="text-sm font-medium text-theme-primary">
+                                    {t.settings.typography}
+                                </p>
+                            </div>
+                            <div className="flex flex-col gap-2">
+                                {(
+                                    [
+                                        { id: 'sans', label: t.settings.fontDefault, css: "font-sans" },
+                                        { id: 'serif', label: t.settings.fontSerif, css: "font-serif tracking-wide" },
+                                        { id: 'mono', label: t.settings.fontMono, css: "font-mono text-xs" },
+                                    ] as const
+                                ).map(({ id, label, css }) => {
+                                    const isActive = fontFamily === id;
+                                    return (
+                                        <button
+                                            key={id}
+                                            onClick={() => setFontFamily(id)}
+                                            className="w-full text-left px-4 py-3 rounded-xl transition-all duration-200 active:scale-[0.98] flex items-center justify-between"
+                                            style={{
+                                                background: isActive
+                                                    ? 'linear-gradient(135deg, rgba(236,72,153,0.1), rgba(139,92,246,0.1))'
+                                                    : 'rgba(0,0,0,0.02)',
+                                                border: `1.5px solid ${isActive ? 'rgba(236,72,153,0.3)' : 'transparent'}`,
+                                                color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                                            }}
+                                        >
+                                            <span className={`${css} ${isActive ? 'font-medium' : ''}`}>{label}</span>
+                                            {isActive && (
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ec4899" strokeWidth="2.5">
+                                                    <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                                                </svg>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Background Selection */}
+                        <div className="px-5 py-4">
+                            <div className="flex items-center gap-3 mb-3">
+                                <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(139,92,246,0.1)', color: '#8b5cf6' }}>
+                                    <span className="text-sm">✨</span>
+                                </div>
+                                <p className="text-sm font-medium text-theme-primary">
+                                    {language === 'tr' ? 'Arka Plan' : 'Background Style'}
+                                </p>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-2.5">
+                                {(
+                                    [
+                                        { id: 'plain', label: t.settings.backgroundPlain, preview: 'bg-stone-100', isDark: false },
+                                        { id: 'gradient', label: t.settings.backgroundGradient, preview: 'bg-gradient-to-br from-amber-50 to-orange-100', isDark: false },
+                                        { id: 'midnight', label: t.settings.backgroundMidnight, preview: 'bg-gradient-to-br from-slate-900 to-indigo-900', isDark: true },
+                                        { id: 'sunset', label: t.settings.backgroundSunset, preview: 'bg-gradient-to-br from-orange-200 to-rose-400', isDark: false },
+                                        { id: 'forest', label: t.settings.backgroundForest, preview: 'bg-gradient-to-br from-emerald-100 to-green-300', isDark: false },
+                                        { id: 'ocean', label: t.settings.backgroundOcean, preview: 'bg-gradient-to-br from-cyan-100 to-teal-300', isDark: false },
+                                    ] as const
+                                ).map(({ id, label, preview, isDark }) => (
+                                    <button
+                                        key={id}
+                                        onClick={() => {
+                                            setBackgroundStyle(id);
+                                            setIsDarkMode(isDark); // Automatic Dark Mode link
+                                        }}
+                                        className="w-full px-4 py-3 transition-calm text-sm rounded-2xl flex items-center gap-2.5"
+                                        style={{
+                                            background: backgroundStyle === id
+                                                ? 'var(--btn-hover-bg)'
+                                                : 'rgba(0,0,0,0.02)',
+                                            border: `1.5px solid ${backgroundStyle === id ? 'rgba(139,92,246,0.4)' : 'transparent'}`,
+                                            boxShadow: backgroundStyle === id
+                                                ? '0 4px 16px rgba(139,92,246,0.1), 0 2px 8px rgba(0,0,0,0.04)'
+                                                : 'none',
+                                            color: backgroundStyle === id ? 'var(--text-primary)' : 'var(--text-secondary)',
+                                            fontWeight: backgroundStyle === id ? 500 : 400,
+                                        }}
+                                    >
+                                        <span className={`w-5 h-5 rounded-full ${preview} border border-white/40 shadow-sm flex-shrink-0`} />
+                                        <span className="text-sm font-light">{label}</span>
+                                        {backgroundStyle === id && (
+                                            <span className="ml-auto">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(139,92,246,0.8)" strokeWidth="2.5">
+                                                    <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                                                </svg>
+                                            </span>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 {divider}
 
-                {/* ── Language ── */}
+                {/* ── Security & Privacy ── */}
                 <div className="space-y-3">
-                    {sectionLabel(t.settings.language)}
-                    <div className="flex gap-3">
-                        {(['en', 'tr'] as const).map((lang) => {
-                            const isActive = language === lang;
-                            return (
-                                <button
-                                    key={lang}
-                                    onClick={() => setLanguage(lang)}
-                                    className="flex-1 px-5 py-3.5 transition-calm font-light text-sm rounded-2xl flex items-center justify-center gap-2.5"
-                                    style={{
-                                        background: isActive
-                                            ? 'linear-gradient(135deg, rgba(61,52,43,0.85), rgba(45,38,30,0.9))'
-                                            : 'var(--btn-bg)',
-                                        border: isActive ? '1px solid rgba(255,255,255,0.15)' : '1px solid var(--btn-border)',
-                                        color: isActive ? '#fef3c7' : 'var(--text-secondary)',
-                                        boxShadow: isActive
-                                            ? '0 6px 20px rgba(0,0,0,0.12)'
-                                            : '0 2px 8px rgba(0,0,0,0.04)',
-                                        backdropFilter: 'blur(10px)',
-                                    }}
-                                >
-                                    <span>{lang === 'en' ? '🇬🇧' : '🇹🇷'}</span>
-                                    <span>{lang === 'en' ? 'English' : 'Türkçe'}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
+                    {sectionLabel(language === 'tr' ? 'Güvenlik' : 'Security')}
 
-                {divider}
+                    <div
+                        className="rounded-2xl px-5 py-4 flex flex-col gap-4"
+                        style={{
+                            background: 'var(--glass-bg)',
+                            backdropFilter: 'blur(16px)',
+                            border: '1px solid var(--glass-border)',
+                        }}
+                    >
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444' }}>
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                    </svg>
+                                </div>
+                                <p className="text-sm font-medium text-theme-primary">
+                                    {language === 'tr' ? 'Uygulama Kilidi (PIN)' : 'App Lock (PIN)'}
+                                </p>
+                            </div>
 
-                {/* ── Background Style ── */}
-                <div className="space-y-3">
-                    {sectionLabel(t.settings.background)}
-                    <div className="grid grid-cols-2 gap-2.5">
-                        {(
-                            [
-                                { id: 'plain', label: t.settings.backgroundPlain, preview: 'bg-stone-100' },
-                                { id: 'gradient', label: t.settings.backgroundGradient, preview: 'bg-gradient-to-br from-amber-50 to-orange-100' },
-                                { id: 'midnight', label: t.settings.backgroundMidnight, preview: 'bg-gradient-to-br from-slate-900 to-indigo-900' },
-                                { id: 'sunset', label: t.settings.backgroundSunset, preview: 'bg-gradient-to-br from-orange-200 to-rose-400' },
-                                { id: 'forest', label: t.settings.backgroundForest, preview: 'bg-gradient-to-br from-emerald-100 to-green-300' },
-                                { id: 'ocean', label: t.settings.backgroundOcean, preview: 'bg-gradient-to-br from-cyan-100 to-teal-300' },
-                            ] as const
-                        ).map(({ id, label, preview }) => (
+                            {/* Custom Toggle Switch for Lock */}
                             <button
-                                key={id}
-                                onClick={() => setBackgroundStyle(id)}
-                                className="w-full px-4 py-3 transition-calm text-sm rounded-2xl flex items-center gap-2.5"
+                                role="switch"
+                                aria-checked={isLockEnabled}
+                                onClick={toggleAppLock}
+                                className="relative flex-shrink-0 transition-all duration-300 active:scale-95"
                                 style={{
-                                    background: backgroundStyle === id
-                                        ? 'var(--btn-hover-bg)'
-                                        : 'var(--btn-bg)',
-                                    border: `1.5px solid ${backgroundStyle === id ? 'rgba(20,184,166,0.4)' : 'var(--btn-border)'}`,
-                                    boxShadow: backgroundStyle === id
-                                        ? '0 4px 16px rgba(20,184,166,0.1), 0 2px 8px rgba(0,0,0,0.04)'
-                                        : '0 1px 4px rgba(0,0,0,0.03)',
-                                    color: backgroundStyle === id ? 'var(--text-primary)' : 'var(--text-secondary)',
-                                    fontWeight: backgroundStyle === id ? 500 : 400,
-                                    backdropFilter: 'blur(10px)',
+                                    width: 44,
+                                    height: 26,
+                                    borderRadius: 13,
+                                    background: isLockEnabled ? 'linear-gradient(135deg, #ef4444, #f43f5e)' : 'rgba(0,0,0,0.12)',
+                                    border: isLockEnabled ? '1.5px solid rgba(239,68,68,0.4)' : '1.5px solid rgba(0,0,0,0.1)',
                                 }}
                             >
-                                <span className={`w-5 h-5 rounded-full ${preview} border border-white/40 shadow-sm flex-shrink-0`} />
-                                <span className="text-sm font-light">{label}</span>
-                                {backgroundStyle === id && (
-                                    <span className="ml-auto">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(20,184,166,0.8)" strokeWidth="2.5">
-                                            <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
-                                        </svg>
-                                    </span>
-                                )}
+                                <div
+                                    className="absolute top-[2px] transition-all duration-300 rounded-full"
+                                    style={{
+                                        width: 20, height: 20,
+                                        left: isLockEnabled ? 20 : 2,
+                                        background: 'white',
+                                        boxShadow: '0 1px 4px rgba(0,0,0,0.18)',
+                                    }}
+                                />
                             </button>
-                        ))}
+                        </div>
+
+                        {/* PIN Entry Area (Visible only when setting PIN) */}
+                        {isSettingPin && (
+                            <div className="pt-4 border-t flex flex-col items-center gap-4 fade-in" style={{ borderColor: 'rgba(0,0,0,0.05)' }}>
+                                <p className="text-xs text-theme-primary opacity-80">
+                                    {language === 'tr' ? 'Yeni PIN girin :' : 'Enter new PIN :'}
+                                </p>
+                                <div className="flex gap-3">
+                                    {[0, 1, 2, 3].map(i => (
+                                        <div key={i} className="w-3 h-3 rounded-full transition-all border"
+                                            style={{
+                                                background: tempPin.length > i ? '#ef4444' : 'transparent',
+                                                borderColor: tempPin.length > i ? 'transparent' : 'var(--text-tertiary)',
+                                            }}
+                                        />
+                                    ))}
+                                </div>
+                                <div className="grid grid-cols-5 gap-2 mt-2">
+                                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => (
+                                        <button key={n} onClick={() => handlePinInput(n)} className="w-10 h-10 rounded-xl text-sm font-medium transition-all active:scale-90"
+                                            style={{ background: 'var(--btn-bg)', border: '1px solid var(--btn-border)' }}>
+                                            {n}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                {divider}
+
+                {/* ── Notifications & Reminders ── */}
+                <div className="space-y-3">
+                    {sectionLabel(language === 'tr' ? 'Bildirimler' : 'Notifications')}
+
+                    <div
+                        className="rounded-2xl px-5 py-4 flex flex-col gap-4"
+                        style={{
+                            background: 'var(--glass-bg)',
+                            backdropFilter: 'blur(16px)',
+                            border: '1px solid var(--glass-border)',
+                        }}
+                    >
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6' }}>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                    </svg>
+                                </div>
+                                <p className="text-sm font-medium text-theme-primary">
+                                    {t.settings.dailyReminder}
+                                </p>
+                            </div>
+
+                            {/* Toggle Switch for Reminder */}
+                            <button
+                                role="switch"
+                                aria-checked={isReminderEnabled}
+                                onClick={toggleReminder}
+                                className="relative flex-shrink-0 transition-all duration-300 active:scale-95"
+                                style={{
+                                    width: 44,
+                                    height: 26,
+                                    borderRadius: 13,
+                                    background: isReminderEnabled ? 'linear-gradient(135deg, #3b82f6, #60a5fa)' : 'rgba(0,0,0,0.12)',
+                                    border: isReminderEnabled ? '1.5px solid rgba(59,130,246,0.4)' : '1.5px solid rgba(0,0,0,0.1)',
+                                }}
+                            >
+                                <div
+                                    className="absolute top-[2px] transition-all duration-300 rounded-full"
+                                    style={{
+                                        width: 20, height: 20,
+                                        left: isReminderEnabled ? 20 : 2,
+                                        background: 'white',
+                                        boxShadow: '0 1px 4px rgba(0,0,0,0.18)',
+                                    }}
+                                />
+                            </button>
+                        </div>
+
+                        {/* Time Picker (Visible only when reminder enabled) */}
+                        {isReminderEnabled && (
+                            <div className="pt-4 border-t flex items-center justify-between fade-in" style={{ borderColor: 'rgba(0,0,0,0.05)' }}>
+                                <p className="text-sm text-theme-primary opacity-80">
+                                    {t.settings.reminderTime}
+                                </p>
+                                <input
+                                    type="time"
+                                    value={reminderTime}
+                                    onChange={handleTimeChange}
+                                    className="p-2 rounded-xl text-sm font-medium text-theme-primary outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all"
+                                    style={{
+                                        background: 'rgba(0,0,0,0.04)',
+                                        border: '1px solid var(--glass-border)'
+                                    }}
+                                />
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -287,7 +566,7 @@ export function Settings({ onBack }: SettingsProps) {
 
                 {/* ── Data & Privacy ── */}
                 <div className="space-y-3">
-                    {sectionLabel(language === 'tr' ? 'Veri & Gizlilik' : 'Data & Privacy')}
+                    {sectionLabel(language === 'tr' ? 'Veri' : 'Data')}
 
                     {/* Export */}
                     <button

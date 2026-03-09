@@ -64,6 +64,19 @@ export function initDB() {
         )
     `);
 
+    // 5. Push Subscriptions (For Daily Reminders)
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS subscriptions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            endpoint TEXT UNIQUE NOT NULL,
+            p256dh TEXT NOT NULL,
+            auth TEXT NOT NULL,
+            reminder_time TEXT DEFAULT '20:00',
+            timezone_offset INTEGER DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    `);
+
     // Seed Plants if empty
     const count = db.prepare('SELECT count(*) as count FROM plants').get();
     if (count.count === 0) {

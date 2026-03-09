@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import webpush from 'web-push';
+import cron from 'node-cron';
 import { generatePerspective, generateWeeklyReportAI } from './gemini.js';
 import db, { initDB } from './db.js';
 
@@ -47,6 +49,20 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
+
+// Configure Web Push
+const vapidPublicKey = process.env.VAPID_PUBLIC_KEY;
+const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
+if (vapidPublicKey && vapidPrivateKey) {
+    webpush.setVapidDetails(
+        'mailto:support@auracale.xyz',
+        vapidPublicKey,
+        vapidPrivateKey
+    );
+    console.log('📬 Web Push VAPID keys configured');
+} else {
+    console.warn('⚠️ Web Push VAPID keys missing! Push notifications will not work.');
+}
 
 // Health check
 app.get('/health', (req, res) => {
@@ -439,6 +455,118 @@ app.post('/api/ai/weekly-report', async (req, res) => {
             error: 'Gemini API failed',
             message: error.message
         });
+    }
+});
+
+/**
+ * POST /api/subscribe
+ * Register a user for Web Push Notifications
+ */
+app.post('/api/subscribe', (req, res) => {
+    try {
+        const { subscription, time, timezoneOffset } = req.body;
+
+        if (!subscription || !subscription.endpoint) {
+            return res.status(400).json({ error: 'Valid subscription object required' });
+        }
+
+        const endpoint = subscription.endpoint;
+        const p256dh = subscription.keys.p256dh;
+        const auth = subscription.keys.auth;
+        const reminderTime = time || '20:00';
+        const offset = timezoneOffset || 0;
+
+        // Upsert subscription
+        db.prepare(`
+            INSERT INTO subscriptions (endpoint, p256dh, auth, reminder_time, timezone_offset) 
+            VALUES (?, ?, ?, ?, ?)
+            ON CONFLICT(endpoint) DO UPDATE SET 
+            reminder_time = excluded.reminder_time,
+            timezone_offset = excluded.timezone_offset
+        `).run(endpoint, p256dh, auth, reminderTime, offset);
+
+        console.log(`📡 New push subscription registered for time: ${reminderTime}`);
+        res.status(201).json({ success: true });
+    } catch (error) {
+        console.error('Error saving subscription:', error);
+        res.status(500).json({ error: 'Failed to save subscription' });
+    }
+});
+
+/**
+ * POST /api/unsubscribe
+ * Remove a user's push subscription
+ */
+app.post('/api/unsubscribe', (req, res) => {
+    try {
+        const { endpoint } = req.body;
+        if (!endpoint) return res.status(400).json({ error: 'Endpoint required' });
+
+        db.prepare('DELETE FROM subscriptions WHERE endpoint = ?').run(endpoint);
+        console.log('🔇 Push subscription removed');
+        res.json({ success: true });
+    } catch (error) {
+        console.error('Error removing subscription:', error);
+        res.status(500).json({ error: 'Failed to remove subscription' });
+    }
+});
+
+// GET request for VAPID Public Key
+app.get('/api/vapid-public-key', (req, res) => {
+    res.json({ key: process.env.VAPID_PUBLIC_KEY });
+});
+
+// Background Cron Job for Push Notifications
+// Runs every minute to check if any user's local time matches their reminder_time
+cron.schedule('* * * * *', async () => {
+    try {
+        const subscriptions = db.prepare('SELECT * FROM subscriptions').all();
+        if (subscriptions.length === 0) return;
+
+        const now = new Date();
+        const currentUtcTime = now.getTime();
+
+        for (const sub of subscriptions) {
+            // Reconstruct the user's local time based on their UTC offset (in minutes)
+            // Note: offset from JS getTimezoneOffset() is (UTC - Local) in minutes
+            const offsetMs = sub.timezone_offset * 60 * 1000;
+            const userLocalTime = new Date(currentUtcTime - offsetMs);
+
+            const hours = userLocalTime.getUTCHours().toString().padStart(2, '0');
+            const minutes = userLocalTime.getUTCMinutes().toString().padStart(2, '0');
+            const userCurrentTimeStr = `${hours}:${minutes}`;
+
+            if (userCurrentTimeStr === sub.reminder_time) {
+                const pushSubscription = {
+                    endpoint: sub.endpoint,
+                    keys: {
+                        p256dh: sub.p256dh,
+                        auth: sub.auth
+                    }
+                };
+
+                const payload = JSON.stringify({
+                    title: 'Take a Moment',
+                    body: "It's time for your daily perspective. How are you feeling?",
+                    url: '/'
+                });
+
+                try {
+                    await webpush.sendNotification(pushSubscription, payload);
+                    console.log(`✅ Sent push notification to ${sub.endpoint.substring(0, 30)}...`);
+                } catch (error) {
+                    if (error.statusCode === 410 || error.statusCode === 404) {
+                        // Subscription expired or no longer valid, clean it up
+                        db.prepare('DELETE FROM subscriptions WHERE endpoint = ?').run(sub.endpoint);
+                        console.log(`🧹 Cleaned up expired subscription: ${sub.endpoint.substring(0, 30)}...`);
+                    } else {
+                        console.error('Push notification failed:', error);
+                    }
+                }
+            }
+        }
+    } catch (error) {
+        console.error('Cron job error:', error);
     }
 });
 

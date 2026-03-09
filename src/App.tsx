@@ -13,6 +13,9 @@ import { WeeklyReportArchive } from "./components/WeeklyReportArchive";
 import { GardenScreen } from "./components/GardenScreen";
 import { ViewTransition } from "./components/ViewTransition";
 import { Onboarding } from "./components/Onboarding";
+import { LockScreen } from "./components/LockScreen";
+import { ReminderOverlay } from "./components/ReminderOverlay";
+import { WelcomePrompt } from "./components/WelcomePrompt";
 import { ToastManager, type ToastMessage, type ToastType } from "./components/Toast";
 import {
     generateAIResponse,
@@ -33,7 +36,7 @@ import {
 import { useLanguage, hasLanguagePreference } from "./contexts/LanguageContext";
 import { useBackground } from "./contexts/BackgroundContext";
 
-type AppState = "language-select" | "onboarding" | "writing" | "response" | "loading" | "completed" | "calendar" | "day-detail" | "perspective-archive" | "settings" | "weekly-report" | "weekly-report-loading" | "report-history" | "garden";
+type AppState = "language-select" | "onboarding" | "welcome" | "writing" | "response" | "loading" | "completed" | "calendar" | "day-detail" | "perspective-archive" | "settings" | "weekly-report" | "weekly-report-loading" | "report-history" | "garden";
 
 
 
@@ -55,6 +58,9 @@ function App() {
     const [loading, setLoading] = useState(true);
     const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
+    const [isLocked, setIsLocked] = useState(false);
+    const [savedPin, setSavedPin] = useState<string | null>(null);
+
     const addToast = (text: string, type: ToastType = 'info') => {
         const newToast = { id: Date.now().toString() + Math.random(), text, type };
         setToasts(prev => [...prev, newToast]);
@@ -75,9 +81,15 @@ function App() {
         }
     }, [backgroundStyle]);
 
-    // Check language preference and today's completion on mount
+    // Check language preference, today's completion, and PIN on mount
     useEffect(() => {
         const hasCompletedOnboarding = localStorage.getItem('hasCompletedOnboarding');
+        const pin = localStorage.getItem('daily-checkin-pin');
+
+        if (pin) {
+            setSavedPin(pin);
+            setIsLocked(true);
+        }
 
         if (!hasLanguagePreference()) {
             setState("language-select");
@@ -86,11 +98,12 @@ function App() {
         } else if (isTodayCompleted()) {
             setState("completed");
         } else {
-            // Direct to writing/mood selection (new flow)
-            setState("writing");
+            // New flow: Direct to Welcome Prompt first instead of Writing directly
+            setState("welcome");
         }
         setLoading(false);
     }, []);
+
 
     // Dev helper — type createTestData() in browser console to inject 7 days of test sessions
     useEffect(() => {
@@ -110,9 +123,44 @@ function App() {
             console.log('✅ 7 günlük test verisi eklendi. Sayfa yenileniyor...');
             window.location.reload();
         };
-        console.log('🛠️ Dev: createTestData() yazarak test verisi ekleyebilirsin');
+        (window as any).testReminder = () => {
+            localStorage.setItem('daily-checkin-reminder-enabled', 'true');
+            // Remove today's completion if any
+            const today = new Date().toISOString().split('T')[0];
+            const sessionsStr = localStorage.getItem('night-app-sessions');
+            if (sessionsStr) {
+                let sessions = JSON.parse(sessionsStr);
+                sessions = sessions.filter((s: any) => s.date !== today);
+                localStorage.setItem('night-app-sessions', JSON.stringify(sessions));
+            }
+            // Set reminder time to current time
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            localStorage.setItem('daily-checkin-reminder-time', timeStr);
+            // Re-trigger by deleting last-reminder-date
+            localStorage.removeItem('daily-checkin-last-reminder-date');
+            console.log('✅ Hatırlatıcı testi hazır. 1 dakika içinde (veya hemen reload atarsanız) popup çıkacak.');
+            window.location.reload();
+        };
+        console.log('🛠️ Dev: createTestData() veya testReminder() yazarak test yapabilirsiniz');
     }, []);
 
+    if (loading) {
+        return (
+            <div className="flex h-[100dvh] items-center justify-center p-6 text-center text-theme-secondary font-light tracking-wide bg-theme-base">
+                Loading your space...
+            </div>
+        );
+    }
+
+    if (isLocked && savedPin) {
+        return (
+            <LockScreen
+                correctPin={savedPin}
+                onUnlock={() => setIsLocked(false)}
+            />
+        );
+    }
 
     const handleOnboardingComplete = () => {
         if (isTodayCompleted()) {
@@ -309,7 +357,7 @@ function App() {
                             if (!hasCompletedOnboarding) {
                                 setState("onboarding");
                             } else {
-                                setState("writing");
+                                setState("welcome");
                             }
                         }}
                     />
@@ -319,6 +367,15 @@ function App() {
             {state === "onboarding" && (
                 <ViewTransition>
                     <Onboarding onComplete={handleOnboardingComplete} />
+                </ViewTransition>
+            )}
+
+            {state === "welcome" && (
+                <ViewTransition>
+                    <WelcomePrompt
+                        onStartJournal={() => setState("writing")}
+                        onViewGarden={() => setState("garden")}
+                    />
                 </ViewTransition>
             )}
 
@@ -488,55 +545,58 @@ function App() {
                                             </p>
                                         </div>
                                     );
-                                })()}
+                                })()
+                                }
 
                                 {/* Weekly Report */}
-                                {(() => {
-                                    const last7DaysSessions = getLastSevenDays();
-                                    const count = last7DaysSessions.length;
-                                    const isReady = count >= 3;
-                                    const savedReports = getWeeklyReports();
-                                    const hasRecentReport = savedReports.some(r => (Date.now() - r.generatedAt) < (3 * 24 * 60 * 60 * 1000));
-                                    const isReceived = window.hasGeneratedWeeklyReport || hasRecentReport;
-                                    const buttonText = isReady
-                                        ? (isReceived ? t.weeklyReport.received : t.weeklyReport.button)
-                                        : `${3 - count} ${t.common.daysLeft}`;
+                                {
+                                    (() => {
+                                        const last7DaysSessions = getLastSevenDays();
+                                        const count = last7DaysSessions.length;
+                                        const isReady = count >= 3;
+                                        const savedReports = getWeeklyReports();
+                                        const hasRecentReport = savedReports.some(r => (Date.now() - r.generatedAt) < (3 * 24 * 60 * 60 * 1000));
+                                        const isReceived = window.hasGeneratedWeeklyReport || hasRecentReport;
+                                        const buttonText = isReady
+                                            ? (isReceived ? t.weeklyReport.received : t.weeklyReport.button)
+                                            : `${3 - count} ${t.common.daysLeft}`;
 
-                                    return (
-                                        <div className="px-5 pt-4 pb-5">
-                                            <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: 'var(--text-tertiary)', opacity: 0.6 }}>
-                                                {t.weeklyReport.title}
-                                            </p>
-                                            <button
-                                                onClick={isReady && !isReceived ? handleViewWeeklyReport : undefined}
-                                                disabled={!isReady || isReceived}
-                                                className="w-full py-3.5 rounded-2xl font-medium text-sm transition-all duration-300 active:scale-[0.97]"
-                                                style={{
-                                                    background: isReceived
-                                                        ? 'rgba(34,197,94,0.15)'
-                                                        : isReady
-                                                            ? 'linear-gradient(135deg, #0ea5e9, #14b8a6)'
-                                                            : 'var(--btn-bg)',
-                                                    color: isReceived
-                                                        ? '#4ade80'
-                                                        : isReady
-                                                            ? '#fff'
-                                                            : 'var(--text-tertiary)',
-                                                    border: isReceived ? '1px solid rgba(34,197,94,0.2)' : '1px solid transparent',
-                                                    boxShadow: isReady && !isReceived ? '0 6px 20px rgba(14,165,233,0.22)' : 'none',
-                                                    cursor: isReady && !isReceived ? 'pointer' : 'default',
-                                                }}
-                                            >
-                                                {buttonText}
-                                            </button>
-                                        </div>
-                                    );
-                                })()}
-                            </div>
-                        </div>
+                                        return (
+                                            <div className="px-5 pt-4 pb-5">
+                                                <p className="text-xs font-semibold tracking-widest uppercase mb-3" style={{ color: 'var(--text-tertiary)', opacity: 0.6 }}>
+                                                    {t.weeklyReport.title}
+                                                </p>
+                                                <button
+                                                    onClick={isReady && !isReceived ? handleViewWeeklyReport : undefined}
+                                                    disabled={!isReady || isReceived}
+                                                    className="w-full py-3.5 rounded-2xl font-medium text-sm transition-all duration-300 active:scale-[0.97]"
+                                                    style={{
+                                                        background: isReceived
+                                                            ? 'rgba(34,197,94,0.15)'
+                                                            : isReady
+                                                                ? 'linear-gradient(135deg, #0ea5e9, #14b8a6)'
+                                                                : 'var(--btn-bg)',
+                                                        color: isReceived
+                                                            ? '#4ade80'
+                                                            : isReady
+                                                                ? '#fff'
+                                                                : 'var(--text-tertiary)',
+                                                        border: isReceived ? '1px solid rgba(34,197,94,0.2)' : '1px solid transparent',
+                                                        boxShadow: isReady && !isReceived ? '0 6px 20px rgba(14,165,233,0.22)' : 'none',
+                                                        cursor: isReady && !isReceived ? 'pointer' : 'default',
+                                                    }}
+                                                >
+                                                    {buttonText}
+                                                </button>
+                                            </div>
+                                        );
+                                    })()
+                                }
+                            </div >
+                        </div >
 
                         {/* ── Bottom Navigation Bar ── */}
-                        <div className="max-w-sm mx-auto w-full px-5">
+                        < div className="max-w-sm mx-auto w-full px-5" >
                             <div
                                 className="grid grid-cols-4 gap-1.5 p-2 rounded-3xl"
                                 style={{
@@ -578,92 +638,112 @@ function App() {
                                     </button>
                                 ))}
                             </div>
-                        </div>
-                    </div>
-                </ViewTransition>
+                        </div >
+                    </div >
+                </ViewTransition >
             )}
 
-            {state === "calendar" && (
-                <ViewTransition>
-                    <Calendar onSelectDay={handleSelectDay} onBack={handleBackFromCalendar} />
-                </ViewTransition>
-            )}
+            {
+                state === "calendar" && (
+                    <ViewTransition>
+                        <Calendar onSelectDay={handleSelectDay} onBack={handleBackFromCalendar} />
+                    </ViewTransition>
+                )
+            }
 
-            {state === "day-detail" && selectedSession && (
-                <ViewTransition>
-                    <DayDetail
-                        session={selectedSession}
-                        onBack={handleBackToCalendar}
-                    />
-                </ViewTransition>
-            )}
-
-            {state === "perspective-archive" && (
-                <ViewTransition>
-                    <PerspectiveArchive onBack={handleBackFromArchive} onSelectDay={handleSelectDay} />
-                </ViewTransition>
-            )}
-
-            {state === "settings" && (
-                <ViewTransition>
-                    <Settings onBack={handleBackFromSettings} />
-                </ViewTransition>
-            )}
-
-            {state === "weekly-report-loading" && (
-                <ViewTransition>
-                    <div className="flex flex-col items-center justify-center min-h-[50vh] gap-5 animate-enter">
-                        <div className="relative w-20 h-20 flex items-center justify-center">
-                            <div className="absolute inset-0 rounded-full"
-                                style={{
-                                    border: '2px solid transparent',
-                                    borderTopColor: 'rgba(14,165,233,0.7)',
-                                    borderRightColor: 'rgba(14,165,233,0.15)',
-                                    animation: 'spin 1.2s linear infinite',
-                                }}
-                            />
-                            <div className="absolute inset-3 rounded-full"
-                                style={{
-                                    border: '1.5px solid transparent',
-                                    borderTopColor: 'rgba(20,184,166,0.5)',
-                                    animation: 'spin 0.8s linear infinite reverse',
-                                }}
-                            />
-                            <span className="text-3xl relative z-10" style={{ animation: 'float-orb 2s ease-in-out infinite' }}>📋</span>
-                        </div>
-                        <p className="text-theme-tertiary font-light text-xs tracking-[3px] uppercase opacity-50">
-                            {t.weeklyReport.generating}
-                        </p>
-                    </div>
-                </ViewTransition>
-            )}
-
-            {state === "weekly-report" && weeklyReportData && (
-                <ViewTransition>
-                    <div className="animate-enter">
-                        <WeeklyReport
-                            report={weeklyReportData}
-                            onBack={handleBackFromWeeklyReport}
+            {
+                state === "day-detail" && selectedSession && (
+                    <ViewTransition>
+                        <DayDetail
+                            session={selectedSession}
+                            onBack={handleBackToCalendar}
                         />
-                    </div>
-                </ViewTransition>
-            )}
+                    </ViewTransition>
+                )
+            }
 
-            {state === "report-history" && (
-                <ViewTransition>
-                    <div className="animate-enter">
-                        <WeeklyReportArchive
-                            onBack={handleBackFromReportHistory}
-                            onSelectReport={handleSelectReport}
-                        />
-                    </div>
-                </ViewTransition>
-            )}
+            {
+                state === "perspective-archive" && (
+                    <ViewTransition>
+                        <PerspectiveArchive onBack={handleBackFromArchive} onSelectDay={handleSelectDay} />
+                    </ViewTransition>
+                )
+            }
 
-            {state === "garden" && (
-                <GardenScreen onBack={handleBackFromGarden} />
-            )}
-        </div>
+            {
+                state === "settings" && (
+                    <ViewTransition>
+                        <Settings onBack={handleBackFromSettings} />
+                    </ViewTransition>
+                )
+            }
+
+            {
+                state === "weekly-report-loading" && (
+                    <ViewTransition>
+                        <div className="flex flex-col items-center justify-center min-h-[50vh] gap-5 animate-enter">
+                            <div className="relative w-20 h-20 flex items-center justify-center">
+                                <div className="absolute inset-0 rounded-full"
+                                    style={{
+                                        border: '2px solid transparent',
+                                        borderTopColor: 'rgba(14,165,233,0.7)',
+                                        borderRightColor: 'rgba(14,165,233,0.15)',
+                                        animation: 'spin 1.2s linear infinite',
+                                    }}
+                                />
+                                <div className="absolute inset-3 rounded-full"
+                                    style={{
+                                        border: '1.5px solid transparent',
+                                        borderTopColor: 'rgba(20,184,166,0.5)',
+                                        animation: 'spin 0.8s linear infinite reverse',
+                                    }}
+                                />
+                                <span className="text-3xl relative z-10" style={{ animation: 'float-orb 2s ease-in-out infinite' }}>📋</span>
+                            </div>
+                            <p className="text-theme-tertiary font-light text-xs tracking-[3px] uppercase opacity-50">
+                                {t.weeklyReport.generating}
+                            </p>
+                        </div>
+                    </ViewTransition>
+                )
+            }
+
+            {
+                state === "weekly-report" && weeklyReportData && (
+                    <ViewTransition>
+                        <div className="animate-enter">
+                            <WeeklyReport
+                                report={weeklyReportData}
+                                onBack={handleBackFromWeeklyReport}
+                            />
+                        </div>
+                    </ViewTransition>
+                )
+            }
+
+            {
+                state === "report-history" && (
+                    <ViewTransition>
+                        <div className="animate-enter">
+                            <WeeklyReportArchive
+                                onBack={handleBackFromReportHistory}
+                                onSelectReport={handleSelectReport}
+                            />
+                        </div>
+                    </ViewTransition>
+                )
+            }
+
+            {
+                state === "garden" && (
+                    <GardenScreen onBack={handleBackFromGarden} />
+                )
+            }
+
+            {/* Global Overlays */}
+            <ReminderOverlay />
+            <ToastManager toasts={toasts} removeToast={removeToast} />
+        </div >
     );
 }
 

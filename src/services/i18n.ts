@@ -69,12 +69,18 @@ export interface Translations {
         title: string;
         language: string;
         background: string;
+        typography: string;
+        fontDefault: string;
+        fontSerif: string;
+        fontMono: string;
         backgroundPlain: string;
         backgroundGradient: string;
         backgroundMidnight: string;
         backgroundSunset: string;
         backgroundForest: string;
         backgroundOcean: string;
+        dailyReminder: string;
+        reminderTime: string;
         backButton: string;
     };
     // Common
@@ -262,12 +268,18 @@ const tr: Translations = {
         title: 'Ayarlar',
         language: 'Dil',
         background: 'Arka Plan',
+        typography: 'Yazı Tipi',
+        fontDefault: 'Modern (Sans)',
+        fontSerif: 'Klasik (Serif)',
+        fontMono: 'Daktilo (Mono)',
         backgroundPlain: 'Sade',
         backgroundGradient: 'Gradient',
         backgroundMidnight: 'Gece Yarısı',
         backgroundSunset: 'Gün Batımı',
         backgroundForest: 'Orman',
         backgroundOcean: 'Okyanus',
+        dailyReminder: 'Günlük Hatırlatıcı',
+        reminderTime: 'Hatırlatma Zamanı',
         backButton: 'Geri',
     },
     common: {
@@ -476,12 +488,18 @@ const en: Translations = {
         title: 'Settings',
         language: 'Language',
         background: 'Background',
+        typography: 'Typography',
+        fontDefault: 'Modern (Sans)',
+        fontSerif: 'Classic (Serif)',
+        fontMono: 'Typewriter (Mono)',
         backgroundPlain: 'Plain',
         backgroundGradient: 'Gradient',
         backgroundMidnight: 'Midnight',
         backgroundSunset: 'Sunset',
         backgroundForest: 'Forest',
         backgroundOcean: 'Ocean',
+        dailyReminder: 'Daily Reminder',
+        reminderTime: 'Reminder Time',
         backButton: 'Back',
     },
     common: {
