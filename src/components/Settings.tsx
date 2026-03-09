@@ -51,7 +51,8 @@ export function Settings({ onBack }: SettingsProps) {
                     body: JSON.stringify({
                         subscription,
                         time,
-                        timezoneOffset: new Date().getTimezoneOffset()
+                        timezoneOffset: new Date().getTimezoneOffset(),
+                        language
                     })
                 });
             }
@@ -164,7 +165,8 @@ export function Settings({ onBack }: SettingsProps) {
                     body: JSON.stringify({
                         subscription,
                         time: reminderTime,
-                        timezoneOffset: new Date().getTimezoneOffset()
+                        timezoneOffset: new Date().getTimezoneOffset(),
+                        language
                     })
                 });
 

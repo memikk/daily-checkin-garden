@@ -73,9 +73,18 @@ export function initDB() {
             auth TEXT NOT NULL,
             reminder_time TEXT DEFAULT '20:00',
             timezone_offset INTEGER DEFAULT 0,
+            language TEXT DEFAULT 'en',
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     `);
+
+    // Migration: Add language column if it doesn't exist
+    try {
+        db.exec("ALTER TABLE subscriptions ADD COLUMN language TEXT DEFAULT 'en'");
+        console.log('✅ Added language column to subscriptions table');
+    } catch (e) {
+        // Column already exists
+    }
 
     // Seed Plants if empty
     const count = db.prepare('SELECT count(*) as count FROM plants').get();

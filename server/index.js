@@ -470,7 +470,7 @@ app.post('/api/ai/weekly-report', async (req, res) => {
  */
 app.post('/api/subscribe', (req, res) => {
     try {
-        const { subscription, time, timezoneOffset } = req.body;
+        const { subscription, time, timezoneOffset, language } = req.body;
 
         if (!subscription || !subscription.endpoint) {
             return res.status(400).json({ error: 'Valid subscription object required' });
@@ -481,15 +481,17 @@ app.post('/api/subscribe', (req, res) => {
         const auth = subscription.keys.auth;
         const reminderTime = time || '20:00';
         const offset = timezoneOffset || 0;
+        const lang = language || 'en';
 
         // Upsert subscription
         db.prepare(`
-            INSERT INTO subscriptions (endpoint, p256dh, auth, reminder_time, timezone_offset) 
-            VALUES (?, ?, ?, ?, ?)
+            INSERT INTO subscriptions (endpoint, p256dh, auth, reminder_time, timezone_offset, language) 
+            VALUES (?, ?, ?, ?, ?, ?)
             ON CONFLICT(endpoint) DO UPDATE SET 
             reminder_time = excluded.reminder_time,
-            timezone_offset = excluded.timezone_offset
-        `).run(endpoint, p256dh, auth, reminderTime, offset);
+            timezone_offset = excluded.timezone_offset,
+            language = excluded.language
+        `).run(endpoint, p256dh, auth, reminderTime, offset, lang);
 
         console.log(`📡 New push subscription registered for time: ${reminderTime}`);
         res.status(201).json({ success: true });
@@ -551,9 +553,51 @@ cron.schedule('* * * * *', async () => {
                     }
                 };
 
+                const hour = userLocalTime.getUTCHours();
+                let timeOfDay = 'evening';
+                if (hour >= 5 && hour < 12) timeOfDay = 'morning';
+                else if (hour >= 12 && hour < 17) timeOfDay = 'afternoon';
+
+                const messages = {
+                    en: {
+                        morning: [
+                            { title: 'New Day', body: 'Good morning! Ready to set your intentions for today?' },
+                            { title: 'Morning Check-in', body: 'How are you feeling as you start your day?' },
+                        ],
+                        afternoon: [
+                            { title: 'Afternoon Pause', body: 'Take a deep breath. How is your day going so far?' },
+                            { title: 'Mid-day Reflection', body: 'A quick moment to check in with yourself.' },
+                        ],
+                        evening: [
+                            { title: 'Evening Reflection', body: 'The day is winding down. How was it?' },
+                            { title: 'Take a Moment', body: "It's time for your daily perspective. How are you feeling?" },
+                            { title: 'Nightfall', body: 'Before applying sleep, let go of today\'s thoughts in your garden.' }
+                        ]
+                    },
+                    tr: {
+                        morning: [
+                            { title: 'Yeni Bir Gün', body: 'Günaydın! Bugüne hangi hislerle başlıyorsun?' },
+                            { title: 'Sabah Kontrolü', body: 'Güne başlarken kendini nasıl hissediyorsun?' },
+                        ],
+                        afternoon: [
+                            { title: 'Kısa Bir Mola', body: 'Derin bir nefes al. Günün nasıl geçiyor?' },
+                            { title: 'Gün Ortası', body: 'Kendini dinlemek için ufak bir fırsat.' },
+                        ],
+                        evening: [
+                            { title: 'Akşam Yansıması', body: 'Gün yavaş yavaş bitiyor. Bugün nasıldı?' },
+                            { title: 'Kendine Vakit Ayır', body: 'Günlük içgörü zamanı. Kendini nasıl hissediyorsun?' },
+                            { title: 'Günün Sonu', body: 'Uyumadan önce günün yorgunluğunu bahçende bırak.' }
+                        ]
+                    }
+                };
+
+                const lang = sub.language === 'tr' ? 'tr' : 'en';
+                const timeMessages = messages[lang][timeOfDay];
+                const selectedMsg = timeMessages[Math.floor(Math.random() * timeMessages.length)];
+
                 const payload = JSON.stringify({
-                    title: 'Take a Moment',
-                    body: "It's time for your daily perspective. How are you feeling?",
+                    title: selectedMsg.title,
+                    body: selectedMsg.body,
                     url: '/'
                 });
 
