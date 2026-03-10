@@ -125,7 +125,7 @@ export function saveMoodSession(mood: 'easy' | 'normal' | 'hard' | 'very-hard'):
     };
 
     if (existingIndex >= 0) {
-        sessions[existingIndex] = session;
+        sessions[existingIndex] = { ...sessions[existingIndex], ...session };
     } else {
         sessions.push(session);
     }
@@ -161,7 +161,7 @@ export function saveCheckInSession(text: string, mood: string): void {
     };
 
     if (existingIndex >= 0) {
-        sessions[existingIndex] = session;
+        sessions[existingIndex] = { ...sessions[existingIndex], ...session };
     } else {
         sessions.push(session);
     }
@@ -250,10 +250,21 @@ export function saveAIPerspective(perspective: string): void {
         // Update existing session
         sessions[existingIndex].aiPerspective = perspective;
         sessions[existingIndex].perspectiveRequested = true;
-        saveAllSessions(sessions);
     } else {
-        console.warn('No session found for today to save AI perspective');
+        // Create an empty shell session just to store the perspective state
+        // if they requested it before writing today's entry
+        sessions.push({
+            date: today,
+            timestamp: Date.now(),
+            hasWriting: false,
+            hasMood: false,
+            completed: false, // Not fully completed
+            aiPerspective: perspective,
+            perspectiveRequested: true
+        });
     }
+
+    saveAllSessions(sessions);
 }
 
 /**
