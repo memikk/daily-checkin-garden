@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useLanguage } from '../contexts/LanguageContext';
+import { Lock1, CloseCircle, ArrowLeft } from 'iconsax-react';
 
 interface LockScreenProps {
     onUnlock: () => void;
@@ -52,16 +54,19 @@ export function LockScreen({ onUnlock, correctPin }: LockScreenProps) {
                     }}
                 >
                     {error ? (
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <line x1="12" y1="8" x2="12" y2="12"></line>
-                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                        </svg>
+                        <motion.div
+                            animate={{ rotate: [-6, 6, -5, 5, -3, 3, 0] }}
+                            transition={{ duration: 0.4 }}
+                        >
+                            <CloseCircle size={28} color="#ef4444" variant="Bold" />
+                        </motion.div>
                     ) : (
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
+                        <motion.div
+                            animate={{ scale: [1, 1.06, 1] }}
+                            transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 2, ease: 'easeInOut' }}
+                        >
+                            <Lock1 size={28} color="rgba(167,139,250,0.9)" variant="Bulk" />
+                        </motion.div>
                     )}
                 </div>
 
@@ -114,11 +119,7 @@ export function LockScreen({ onUnlock, correctPin }: LockScreenProps) {
                         onClick={handleDelete}
                         className="w-16 h-16 rounded-full flex items-center justify-center text-theme-primary mx-auto transition-transform active:scale-90"
                     >
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
-                            <line x1="18" y1="9" x2="12" y2="15"></line>
-                            <line x1="12" y1="9" x2="18" y2="15"></line>
-                        </svg>
+                        <ArrowLeft size={22} color="rgba(167,139,250,0.8)" variant="Linear" />
                     </button>
                 </div>
             </div>

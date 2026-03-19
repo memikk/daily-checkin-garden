@@ -88,10 +88,10 @@ export function WeeklyReport({ report, onBack }: WeeklyReportProps) {
 
                     {/* Legend */}
                     <div className="flex flex-wrap justify-center gap-4 mt-8 px-4">
-                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm" /><span className="text-xs text-theme-secondary">{t.garden.moodLabels['easy']}</span></div>
-                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-blue-400 shadow-sm" /><span className="text-xs text-theme-secondary">{t.garden.moodLabels['normal']}</span></div>
-                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm" /><span className="text-xs text-theme-secondary">{t.garden.moodLabels['hard']}</span></div>
-                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-sm" /><span className="text-xs text-theme-secondary">{t.garden.moodLabels['very-hard']}</span></div>
+                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm" /><span className="text-xs text-theme-secondary">{t.universe.moodLabels['easy']}</span></div>
+                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-blue-400 shadow-sm" /><span className="text-xs text-theme-secondary">{t.universe.moodLabels['normal']}</span></div>
+                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm" /><span className="text-xs text-theme-secondary">{t.universe.moodLabels['hard']}</span></div>
+                        <div className="flex items-center gap-2"><div className="w-2.5 h-2.5 rounded-full bg-rose-400 shadow-sm" /><span className="text-xs text-theme-secondary">{t.universe.moodLabels['very-hard']}</span></div>
                     </div>
                 </div>
 

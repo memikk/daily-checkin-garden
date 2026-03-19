@@ -34,9 +34,9 @@ const MOOD_META: Record<string, { emoji: string; label_tr: string; label_en: str
 
 const DEFAULT_MOOD = { emoji: '🤔', label_tr: 'Bilinmiyor', label_en: 'Unknown', color: '#a0a0a0', bg: 'rgba(160,160,160,0.1)', glow: 'rgba(160,160,160,0.1)' };
 
-const PLANT_STAGES = ['🌱', '🌿', '🌾', '🌻', '🌳'];
-const STAGE_LABELS_TR = ['Tohum', 'Filiz', 'Büyüyor', 'Çiçeklendi', 'Tam Olgunluk'];
-const STAGE_LABELS_EN = ['Seed', 'Sprout', 'Growing', 'Flowering', 'Full Bloom'];
+const CRYSTAL_STAGES = ['◈', '🔮', '💎', '💫', '🪐'];
+const STAGE_LABELS_TR = ['Tohumlanıyor', 'Oluşuyor', 'Büyüyor', 'Parlıyor', 'Tam Güç'];
+const STAGE_LABELS_EN = ['Forming', 'Growing', 'Vibrating', 'Glowing', 'Full Power'];
 
 function wordCount(text: string) {
     return text.trim().split(/\s+/).filter(Boolean).length;
@@ -115,13 +115,9 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     opacity: visible ? 1 : 0,
                     transition: 'all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
                     borderRadius: '24px 24px 0 0',
-                    background: isNight
-                        ? 'linear-gradient(170deg, #0d1b0e 0%, #0a1512 100%)'
-                        : 'linear-gradient(170deg, #f8fdf4 0%, #edf8ea 100%)',
-                    border: `1px solid ${isNight ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.9)'}`,
-                    boxShadow: isNight
-                        ? '0 -20px 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.04)'
-                        : '0 -20px 60px rgba(0,0,60,0.12), 0 0 0 1px rgba(255,255,255,0.7)',
+                    background: 'linear-gradient(170deg, #0a0618 0%, #0d0f28 100%)',
+                    border: '1px solid rgba(124,58,237,0.12)',
+                    boxShadow: '0 -20px 60px rgba(0,0,0,0.85), 0 0 0 1px rgba(167,139,250,0.06)',
                 }}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -129,7 +125,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 <div className="flex justify-center pt-3 pb-1">
                     <div style={{
                         width: 36, height: 4, borderRadius: 2,
-                        background: isNight ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
+                        background: 'rgba(167,139,250,0.2)',
                     }} />
                 </div>
 
@@ -155,7 +151,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                             <div className="flex items-center gap-2 mb-1">
                                 <span style={{
                                     fontSize: '32px', fontWeight: 800,
-                                    color: isNight ? '#e2fae8' : '#0f4a1e',
+                                    color: 'rgba(196,181,253,0.9)',
                                     lineHeight: 1,
                                 }}>{day}</span>
                                 {isToday && (
@@ -163,9 +159,9 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                                         fontSize: '9px', fontWeight: 700,
                                         letterSpacing: '1.5px', textTransform: 'uppercase',
                                         color: '#fff',
-                                        background: 'linear-gradient(90deg, #16a34a, #22c55e)',
+                                        background: 'linear-gradient(90deg, #7c3aed, #a78bfa)',
                                         padding: '3px 9px', borderRadius: '10px',
-                                        boxShadow: '0 2px 8px rgba(34,197,94,0.4)',
+                                        boxShadow: '0 2px 8px rgba(124,58,237,0.4)',
                                     }}>
                                         {language === 'tr' ? 'Bugün' : 'Today'}
                                     </span>
@@ -173,21 +169,24 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                             </div>
                             <p style={{
                                 fontSize: '12px',
-                                color: isNight ? '#86c898' : '#2d6a40',
+                                color: 'rgba(167,139,250,0.7)',
                                 fontWeight: 500,
+                                fontFamily: '"SF Mono",monospace',
+                                letterSpacing: '0.03em',
                             }}>{formattedDate}</p>
                         </div>
 
                         {/* Right: plant stage icon */}
                         <div className="flex flex-col items-center gap-1">
-                            <div style={{ fontSize: '36px', lineHeight: 1 }}>
-                                {stage >= 0 ? PLANT_STAGES[stage] : '🪨'}
+                            <div style={{ fontSize: '36px', lineHeight: 1, fontFamily: stage >= 0 && stage < 2 ? 'serif' : 'inherit' }}>
+                                {stage >= 0 ? CRYSTAL_STAGES[stage] : '⬛'}
                             </div>
                             {stage >= 0 && (
                                 <span style={{
                                     fontSize: '9px', fontWeight: 600,
-                                    color: isNight ? '#6aaa7a' : '#2d6a40',
+                                    color: 'rgba(167,139,250,0.6)',
                                     letterSpacing: '0.5px',
+                                    fontFamily: '"SF Mono",monospace',
                                 }}>
                                     {language === 'tr' ? STAGE_LABELS_TR[stage] : STAGE_LABELS_EN[stage]}
                                 </span>
@@ -202,10 +201,10 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                                 <div key={s} style={{
                                     flex: 1, height: 4, borderRadius: 2,
                                     background: s <= stage
-                                        ? (hasMood ? mood.color : '#22c55e')
-                                        : (isNight ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.1)'),
+                                        ? (hasMood ? mood.color : '#7c3aed')
+                                        : 'rgba(124,58,237,0.1)',
                                     transition: 'background 0.4s',
-                                    boxShadow: s <= stage && s === stage ? `0 0 6px ${hasMood ? mood.color : '#22c55e'}` : 'none',
+                                    boxShadow: s <= stage && s === stage ? `0 0 6px ${hasMood ? mood.color : '#7c3aed'}` : 'none',
                                 }} />
                             ))}
                         </div>
@@ -344,30 +343,30 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     {/* Empty state — no entry */}
                     {!entry && (
                         <div className="text-center py-10">
-                            <div style={{ fontSize: '52px', marginBottom: '10px' }}>🌰</div>
+                            <div style={{ fontSize: '52px', marginBottom: '10px', fontFamily: 'serif' }}>⬛</div>
                             <p style={{
                                 fontSize: '16px', fontWeight: 600,
-                                color: isNight ? '#4a7a5a' : '#2d6a40',
+                                color: 'rgba(167,139,250,0.8)',
                                 marginBottom: '6px',
                             }}>
-                                {language === 'tr' ? 'Henüz bir tohum yok' : 'No seed yet'}
+                                {language === 'tr' ? 'Bu gün için kristal yok' : 'No crystal for this day'}
                             </p>
                             <p style={{
                                 fontSize: '13px',
-                                color: isNight ? '#3a5a4a' : '#5a8a5a',
+                                color: 'rgba(148,163,184,0.6)',
                                 fontStyle: 'italic',
                             }}>
                                 {language === 'tr'
-                                    ? 'Bu günde düşüncelerine yer olmadı.'
-                                    : 'You didn\'t plant anything this day.'}
+                                    ? 'Bu günde evrene dair bir iz bırakmadın.'
+                                    : "You left no trace in the universe this day."}
                             </p>
                             {isToday && (
                                 <p style={{
                                     fontSize: '12px', marginTop: '10px',
-                                    color: isNight ? '#22c55e' : '#16a34a',
+                                    color: '#a78bfa',
                                     fontWeight: 600,
                                 }}>
-                                    {language === 'tr' ? '🌱 Bugün bir tohum ek!' : '🌱 Plant a seed today!'}
+                                    {language === 'tr' ? '◈ Bugün bir kristal oluştur!' : '◈ Form a crystal today!'}
                                 </p>
                             )}
                         </div>
@@ -376,12 +375,12 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                     {/* Entry but no content/mood */}
                     {entry && !hasContent && !hasMood && (
                         <div className="text-center py-8">
-                            <div style={{ fontSize: '36px', marginBottom: '8px' }}>🍃</div>
+                            <div style={{ fontSize: '36px', marginBottom: '8px' }}>🌙</div>
                             <p style={{
                                 fontSize: '13px', fontStyle: 'italic',
-                                color: isNight ? '#4a7a5a' : '#5a8a5a',
+                                color: 'rgba(148,163,184,0.6)',
                             }}>
-                                {language === 'tr' ? 'Sessiz bir gündü…' : 'A quiet day…'}
+                                {language === 'tr' ? 'Sessiz bir gündü…' : 'A quiet day in the cosmos…'}
                             </p>
                         </div>
                     )}
@@ -399,7 +398,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 >
                     <span style={{
                         fontSize: '12px', fontWeight: 500, letterSpacing: '0.5px',
-                        color: isNight ? '#4a7a5a' : '#7a9a7a',
+                        color: 'rgba(148,163,184,0.5)',
                     }}>
                         {language === 'tr' ? 'Kapat' : 'Close'}
                     </span>

@@ -1,6 +1,9 @@
 import type { Session } from '../services/storage';
 import { getAllSessions } from '../services/storage';
 import { useLanguage } from '../contexts/LanguageContext';
+import { motion } from 'framer-motion';
+import { ArrowLeft2 } from 'iconsax-react';
+
 
 interface CalendarProps {
     onSelectDay: (session: Session) => void;
@@ -51,22 +54,20 @@ export function Calendar({ onSelectDay, onBack }: CalendarProps) {
 
             {/* ── Header with back button ── */}
             <div className="flex items-center gap-4 pt-1">
-                <button
+                <motion.button
                     onClick={onBack}
-                    className="w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-90 hover:scale-105 flex-shrink-0"
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    className="w-10 h-10 flex items-center justify-center rounded-full flex-shrink-0"
                     style={{
-                        background: 'rgba(255,255,255,0.55)',
-                        backdropFilter: 'blur(10px)',
-                        border: '1px solid rgba(255,255,255,0.65)',
-                        boxShadow: '0 2px 10px rgba(0,0,0,0.06)',
+                        background: 'rgba(139,92,246,0.12)',
+                        border: '1px solid rgba(139,92,246,0.25)',
+                        boxShadow: '0 0 16px rgba(139,92,246,0.1)',
                     }}
                     aria-label={t.calendar.backButton}
                 >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <path d="M10 3L5 8L10 13" stroke="var(--text-secondary)" strokeWidth="1.8"
-                            strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                </button>
+                    <ArrowLeft2 size={18} color="rgba(167,139,250,0.9)" variant="Linear" />
+                </motion.button>
                 <div className="flex-1">
                     <h1
                         className="text-2xl font-medium text-theme-primary leading-tight"
@@ -112,50 +113,84 @@ export function Calendar({ onSelectDay, onBack }: CalendarProps) {
                     const hasSession = !!day.session;
                     const hasWriting = day.session?.hasWriting;
                     const hasPerspective = !!day.session?.aiPerspective;
+                    const isToday = day.isToday;
+                    const isCompleted = day.session?.completed;
 
                     return (
-                        <button
+                        <motion.button
                             key={day.date}
                             onClick={() => day.session && onSelectDay(day.session)}
                             disabled={!hasSession}
-                            className="aspect-square rounded-2xl flex items-center justify-center relative transition-all duration-200 active:scale-90"
+                            whileHover={hasSession ? { scale: 1.12 } : undefined}
+                            whileTap={hasSession ? { scale: 0.92 } : undefined}
+                            transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+                            className="aspect-square rounded-full flex items-center justify-center relative"
                             style={{
-                                background: hasSession
-                                    ? 'rgba(255,255,255,0.55)'
-                                    : 'transparent',
-                                border: day.isToday
-                                    ? '1.5px solid rgba(20,184,166,0.55)'
-                                    : hasSession
-                                        ? '1px solid rgba(255,255,255,0.55)'
-                                        : '1px solid transparent',
-                                boxShadow: day.isToday
-                                    ? '0 0 0 3px rgba(20,184,166,0.1), 0 2px 8px rgba(0,0,0,0.05)'
-                                    : hasSession
-                                        ? '0 2px 8px rgba(0,0,0,0.05)'
+                                background: isToday
+                                    ? 'radial-gradient(circle at 35% 35%, rgba(45,212,191,0.45), rgba(20,184,166,0.2) 60%, rgba(13,148,136,0.08))'
+                                    : isCompleted
+                                        ? 'radial-gradient(circle at 35% 35%, rgba(167,139,250,0.35), rgba(124,58,237,0.15) 60%, rgba(91,33,182,0.05))'
+                                        : hasSession
+                                            ? 'radial-gradient(circle at 35% 35%, rgba(255,255,255,0.1), rgba(255,255,255,0.04))'
+                                            : 'transparent',
+                                border: isToday
+                                    ? '1.5px solid rgba(45,212,191,0.7)'
+                                    : isCompleted
+                                        ? '1px solid rgba(167,139,250,0.45)'
+                                        : hasSession
+                                            ? '1px solid rgba(255,255,255,0.12)'
+                                            : '1px solid transparent',
+                                boxShadow: isToday
+                                    ? '0 0 16px rgba(20,184,166,0.35), 0 0 32px rgba(20,184,166,0.12), inset 0 1px 0 rgba(255,255,255,0.15)'
+                                    : isCompleted
+                                        ? '0 0 12px rgba(124,58,237,0.25), 0 0 24px rgba(124,58,237,0.08), inset 0 1px 0 rgba(255,255,255,0.1)'
                                         : 'none',
-                                backdropFilter: hasSession ? 'blur(8px)' : 'none',
-                                color: day.isToday
-                                    ? '#0d9488'
-                                    : hasSession
-                                        ? 'var(--text-primary)'
-                                        : 'var(--text-tertiary)',
-                                fontWeight: hasSession ? 500 : 300,
-                                fontSize: '14px',
-                                opacity: !hasSession ? 0.4 : 1,
+                                color: isToday
+                                    ? 'rgba(45,212,191,0.95)'
+                                    : isCompleted
+                                        ? 'rgba(196,181,253,0.9)'
+                                        : hasSession
+                                            ? 'rgba(226,232,240,0.7)'
+                                            : 'rgba(100,116,139,0.4)',
+                                fontWeight: hasSession ? 600 : 300,
+                                fontSize: '13px',
+                                opacity: !hasSession ? 0.35 : 1,
                                 cursor: hasSession ? 'pointer' : 'default',
+                                backdropFilter: hasSession ? 'blur(4px)' : 'none',
                             }}
                         >
+                            {/* Today pulsing outer ring */}
+                            {isToday && (
+                                <motion.div
+                                    className="absolute inset-0 rounded-full pointer-events-none"
+                                    animate={{ opacity: [0.5, 1, 0.5], scale: [0.95, 1.05, 0.95] }}
+                                    transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                                    style={{ border: '2px solid rgba(45,212,191,0.35)' }}
+                                />
+                            )}
                             {day.dayNum}
+                            {/* Writing dot — floating star above cell */}
                             {hasWriting && (
-                                <span
-                                    className="absolute bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full"
-                                    style={{ background: 'rgba(20,184,166,0.5)' }}
+                                <motion.span
+                                    className="absolute -bottom-0.5 left-1/2 -translate-x-1/2"
+                                    animate={{ opacity: [0.5, 1, 0.5] }}
+                                    transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
+                                    style={{
+                                        width: 4, height: 4, borderRadius: '50%',
+                                        background: 'rgba(20,184,166,0.8)',
+                                        boxShadow: '0 0 5px rgba(20,184,166,0.6)',
+                                        display: 'block',
+                                    }}
                                 />
                             )}
                             {hasPerspective && (
-                                <span className="absolute top-0.5 right-0.5 text-[8px] opacity-70">✨</span>
+                                <motion.span
+                                    className="absolute -top-0.5 -right-0.5 text-[8px]"
+                                    animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.2, 1] }}
+                                    transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+                                >✨</motion.span>
                             )}
-                        </button>
+                        </motion.button>
                     );
                 })}
             </div>

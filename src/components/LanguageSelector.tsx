@@ -33,11 +33,11 @@ export function LanguageSelector({ onSelectLanguage }: LanguageSelectorProps) {
                         <div className="space-y-2 px-2">
                             <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--text-primary)' }}>
                                 Your daily emotional compass.
-                                <br /><span className="text-xs font-light opacity-80">Record moods, reflect with AI, and grow your inner garden.</span>
+                                <br /><span className="text-xs font-light opacity-80">Record moods, reflect with AI, and grow your soul universe.</span>
                             </p>
                             <p className="text-sm font-medium leading-relaxed" style={{ color: 'var(--text-primary)' }}>
                                 Günlük duygusal pusulanız.
-                                <br /><span className="text-xs font-light opacity-80">Ruh halini kaydet, AI ile düşün ve bahçeni büyüt.</span>
+                                <br /><span className="text-xs font-light opacity-80">Ruh halini kaydet, AI ile düşün ve ruh evrenini büyüt.</span>
                             </p>
                         </div>
                     </div>

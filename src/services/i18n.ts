@@ -120,30 +120,30 @@ export interface Translations {
         mostCommonWord: string;
         backButton: string;
     };
-    // Garden
-    garden: {
+    // Universe
+    universe: {
         title: string;
         subtitle: string;
         today: string;
         journal: string;
         aiReflection: string;
         noEntry: string;
-        plantSeed: string;
+        plantSeed: string; // Keeping key generic if needed, or update to formCrystal
         quietDay: string;
         growthStages: string[];
         moodLabels: Record<string, string>;
         achievements: Record<string, string>;
         statsLabels: {
             entries: string;
-            plants: string;
-            blooms: string;
+            crystals: string;
+            fullPower: string;
             avgWords: string;
             mostActive: string;
             season: string;
             achievementsTitle: string;
         };
-        plantSingular: string;
-        plantPlural: string;
+        crystalSingular: string;
+        crystalPlural: string;
         daySingular: string;
         dayPlural: string;
         seasons: Record<string, string>;
@@ -284,7 +284,7 @@ const tr: Translations = {
     },
     common: {
         perspectivesButton: 'Perspektifler ✨',
-        calendarButton: 'Bahçem',
+        calendarButton: 'Ruh Evrenim',
         settingsButton: 'Ayarlar',
         requestPerspective: 'Ne fark ettiğini göster',
         perspectiveSaved: 'Perspektif kaydedildi ✓',
@@ -316,16 +316,16 @@ const tr: Translations = {
         mostCommonWord: 'En Çok Kullanılan Kelime',
         backButton: 'Geri',
     },
-    garden: {
-        title: 'Zihin Bahçesi',
-        subtitle: 'Duygularını büyüt',
+    universe: {
+        title: 'Ruh Evreni',
+        subtitle: 'Evreni içinde keşfet',
         today: 'BUGÜN',
         journal: 'Günlük',
         aiReflection: 'AI Yansıması',
         noEntry: 'Bu gün için henüz kayıt yok.',
-        plantSeed: 'Geri dön ve bir şeyler yaz, tohum ek! 🌱',
-        quietDay: 'Bahçede sessiz bir gün. 🌿',
-        growthStages: ['🌰 Tohum', '🌱 Filiz', '🌿 Büyüyor', '🌻 Çiçek Açıyor', '🌳 Tam Çiçek'],
+        plantSeed: 'Geri dön ve bir şeyler yaz, kristal oluştur! ◈',
+        quietDay: 'Evrende sessiz bir gün. 🌙',
+        growthStages: ['◈ Oluşuyor', '🔮 Kristalleşiyor', '💎 Büyüyor', '💫 Parlıyor', '🪐 Tam Güç'],
         moodLabels: {
             easy: 'İyi Gün',
             normal: 'Normal',
@@ -340,26 +340,26 @@ const tr: Translations = {
             productive: 'Verimli',
         },
         achievements: {
-            first: 'İlk Tohum',
-            three: '3 Günlük Bahçe',
-            week: '7 Günlük Seri',
-            twoweek: '14 Günlük Orman',
-            month: '30 Günlük Efsane',
-            bloom5: '5 Çiçek',
-            bloom10: '10 Çiçek',
+            first: 'İlk Kristal',
+            three: '3 Kristal Koleksiyonu',
+            week: '7 Gün Seri',
+            twoweek: '14 Gün İmparatorluğu',
+            month: '30 Gün Efsanesi',
+            bloom5: '5 Kristal',
+            bloom10: '10 Kristal',
             writer: 'Hikayeci',
         },
         statsLabels: {
             entries: 'Kayıtlar',
-            plants: 'Bitkiler',
-            blooms: 'Çiçekler',
+            crystals: 'Kristaller',
+            fullPower: 'Tam Güç',
             avgWords: 'Ort. Harf',
             mostActive: 'En aktif',
             season: 'Mevsim',
             achievementsTitle: 'Başarılar',
         },
-        plantSingular: 'bitki',
-        plantPlural: 'bitki',
+        crystalSingular: 'kristal',
+        crystalPlural: 'kristal',
         daySingular: 'gün',
         dayPlural: 'gün',
         seasons: {
@@ -374,8 +374,8 @@ const tr: Translations = {
         slide1Desc: 'Her akşam gününü gözden geçir, duygularını yazarak hafifle. İçindeki gürültüyü kelimelere dök.',
         slide2Title: 'Emeğin Güvende',
         slide2Desc: 'Tüm yazdıkların ve hislerin sadece senin cihazında kalır. Senin dışında kimse göremez.',
-        slide3Title: 'Bahçeni Büyüt',
-        slide3Desc: 'Yazdığın her gün zihin bahçene yeni bir tohum eker. Kendi duygusal ritmini keşfet.',
+        slide3Title: 'Evrenini Büyüt',
+        slide3Desc: 'Yazdığın her gün ruh evreniyle bir kristal oluşturur. Kendi duygusal galaksini keşfet.',
         next: 'İleri →',
         start: 'Hemen Başla',
     },
@@ -504,7 +504,7 @@ const en: Translations = {
     },
     common: {
         perspectivesButton: 'Perspectives ✨',
-        calendarButton: 'My Garden',
+        calendarButton: 'Soul Universe',
         settingsButton: 'Settings',
         requestPerspective: 'Show me what you\'ve noticed',
         perspectiveSaved: 'Perspective saved ✓',
@@ -536,16 +536,16 @@ const en: Translations = {
         mostCommonWord: 'Most Common Word',
         backButton: 'Back',
     },
-    garden: {
-        title: 'Garden of Mind',
-        subtitle: 'Grow your feelings',
+    universe: {
+        title: 'Soul Universe',
+        subtitle: 'Explore your inner cosmos',
         today: 'TODAY',
         journal: 'Journal',
         aiReflection: 'AI Reflection',
         noEntry: 'No entry for this day yet.',
-        plantSeed: 'Go back and write something to plant a seed! 🌱',
-        quietDay: 'A quiet day in the garden. 🌿',
-        growthStages: ['🌰 Seed', '🌱 Sprout', '🌿 Growing', '🌻 Blooming', '🌳 Full Bloom'],
+        plantSeed: 'Go back and write something to form a crystal! ◈',
+        quietDay: 'A quiet day in the cosmos. 🌙',
+        growthStages: ['◈ Forming', '🔮 Crystallizing', '💎 Growing', '💫 Glowing', '🪐 Full Power'],
         moodLabels: {
             easy: 'Good Day',
             normal: 'Okay',
@@ -560,26 +560,26 @@ const en: Translations = {
             productive: 'Productive',
         },
         achievements: {
-            first: 'First Seed',
-            three: '3-Day Garden',
+            first: 'First Crystal',
+            three: '3-Crystal Collection',
             week: '7-Day Streak',
-            twoweek: '14-Day Forest',
+            twoweek: '14-Day Empire',
             month: '30-Day Legend',
-            bloom5: '5 Blooms',
-            bloom10: '10 Blooms',
+            bloom5: '5 Crystals',
+            bloom10: '10 Crystals',
             writer: 'Storyteller',
         },
         statsLabels: {
             entries: 'Entries',
-            plants: 'Plants',
-            blooms: 'Blooms',
+            crystals: 'Crystals',
+            fullPower: 'Full Power',
             avgWords: 'Avg Chars',
             mostActive: 'Most active',
             season: 'Season',
             achievementsTitle: 'Achievements',
         },
-        plantSingular: 'plant',
-        plantPlural: 'plants',
+        crystalSingular: 'crystal',
+        crystalPlural: 'crystals',
         daySingular: 'day',
         dayPlural: 'days',
         seasons: {
@@ -594,8 +594,8 @@ const en: Translations = {
         slide1Desc: 'Review your day every evening, lighten your load by writing. Pour the inner noise into words.',
         slide2Title: 'Your Data is Safe',
         slide2Desc: 'Everything you write and feel stays purely on your device. Only you can see it.',
-        slide3Title: 'Grow Your Garden',
-        slide3Desc: 'Every day you write plants a new seed in your mind garden. Discover your emotional rhythm.',
+        slide3Title: 'Grow Your Universe',
+        slide3Desc: 'Every day you write creates a crystal in your soul universe. Discover your emotional galaxy.',
         next: 'Next →',
         start: 'Start Now',
     },

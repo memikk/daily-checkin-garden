@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useBackground } from '../contexts/BackgroundContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { clearAllSessions, getAllSessions, getWeeklyReports } from '../services/storage';
+import { ArrowLeft2, Lock1, Notification as NotificationBell } from 'iconsax-react';
 
 interface SettingsProps {
     onBack: () => void;
@@ -229,17 +231,13 @@ export function Settings({ onBack }: SettingsProps) {
                     onClick={onBack}
                     className="w-10 h-10 flex items-center justify-center rounded-full transition-all active:scale-90 hover:scale-105 flex-shrink-0"
                     style={{
-                        background: 'var(--btn-bg)',
-                        backdropFilter: 'blur(10px)',
-                        border: '1px solid var(--btn-border)',
-                        boxShadow: '0 2px 10px rgba(0,0,0,0.06)',
+                        background: 'rgba(139,92,246,0.12)',
+                        border: '1px solid rgba(139,92,246,0.25)',
+                        boxShadow: '0 0 16px rgba(139,92,246,0.1)',
                     }}
                     aria-label={t.settings.backButton}
                 >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                        <path d="M10 3L5 8L10 13" stroke="var(--text-secondary)" strokeWidth="1.8"
-                            strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <ArrowLeft2 size={18} color="rgba(167,139,250,0.9)" variant="Linear" />
                 </button>
                 <h1
                     className="text-2xl font-medium text-theme-primary"
@@ -353,56 +351,112 @@ export function Settings({ onBack }: SettingsProps) {
 
                         {/* Background Selection */}
                         <div className="px-5 py-4">
-                            <div className="flex items-center gap-3 mb-3">
+                            <div className="flex items-center gap-3 mb-4">
                                 <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(139,92,246,0.1)', color: '#8b5cf6' }}>
                                     <span className="text-sm">✨</span>
                                 </div>
                                 <p className="text-sm font-medium text-theme-primary">
-                                    {language === 'tr' ? 'Arka Plan' : 'Background Style'}
+                                    {language === 'tr' ? 'Arka Plan Teması' : 'Background Theme'}
                                 </p>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2.5">
+                            <div className="grid grid-cols-2 gap-3">
                                 {(
                                     [
-                                        { id: 'plain', label: t.settings.backgroundPlain, preview: 'bg-stone-100', isDark: false },
-                                        { id: 'gradient', label: t.settings.backgroundGradient, preview: 'bg-gradient-to-br from-amber-50 to-orange-100', isDark: false },
-                                        { id: 'midnight', label: t.settings.backgroundMidnight, preview: 'bg-gradient-to-br from-slate-900 to-indigo-900', isDark: true },
-                                        { id: 'sunset', label: t.settings.backgroundSunset, preview: 'bg-gradient-to-br from-orange-200 to-rose-400', isDark: false },
-                                        { id: 'forest', label: t.settings.backgroundForest, preview: 'bg-gradient-to-br from-emerald-100 to-green-300', isDark: false },
-                                        { id: 'ocean', label: t.settings.backgroundOcean, preview: 'bg-gradient-to-br from-cyan-100 to-teal-300', isDark: false },
+                                        {
+                                            id: 'plain',
+                                            label: t.settings.backgroundPlain,
+                                            gradient: 'linear-gradient(135deg, #05040f 0%, #0a0818 50%, #110e2a 100%)',
+                                            accent: 'rgba(124,58,237,0.5)',
+                                            emoji: '🌑',
+                                            isDark: true
+                                        },
+                                        {
+                                            id: 'gradient',
+                                            label: t.settings.backgroundGradient,
+                                            gradient: 'linear-gradient(135deg, #06030f 0%, #130a2e 50%, #1a0f40 100%)',
+                                            accent: 'rgba(139,92,246,0.6)',
+                                            emoji: '🔮',
+                                            isDark: true
+                                        },
+                                        {
+                                            id: 'midnight',
+                                            label: t.settings.backgroundMidnight,
+                                            gradient: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%)',
+                                            accent: 'rgba(129,140,248,0.6)',
+                                            emoji: '🌌',
+                                            isDark: true
+                                        },
+                                        {
+                                            id: 'sunset',
+                                            label: t.settings.backgroundSunset,
+                                            gradient: 'linear-gradient(135deg, #1a0510 0%, #3b0f22 50%, #6b1a30 100%)',
+                                            accent: 'rgba(244,63,94,0.6)',
+                                            emoji: '🌅',
+                                            isDark: true
+                                        },
+                                        {
+                                            id: 'forest',
+                                            label: t.settings.backgroundForest,
+                                            gradient: 'linear-gradient(135deg, #052015 0%, #0a3d20 50%, #14532d 100%)',
+                                            accent: 'rgba(52,211,153,0.5)',
+                                            emoji: '🌿',
+                                            isDark: true
+                                        },
+                                        {
+                                            id: 'ocean',
+                                            label: t.settings.backgroundOcean,
+                                            gradient: 'linear-gradient(135deg, #021520 0%, #0c3347 50%, #164e63 100%)',
+                                            accent: 'rgba(6,182,212,0.6)',
+                                            emoji: '🌊',
+                                            isDark: true
+                                        },
                                     ] as const
-                                ).map(({ id, label, preview, isDark }) => (
-                                    <button
-                                        key={id}
-                                        onClick={() => {
-                                            setBackgroundStyle(id);
-                                            setIsDarkMode(isDark); // Automatic Dark Mode link
-                                        }}
-                                        className="w-full px-4 py-3 transition-calm text-sm rounded-2xl flex items-center gap-2.5"
-                                        style={{
-                                            background: backgroundStyle === id
-                                                ? 'var(--btn-hover-bg)'
-                                                : 'rgba(0,0,0,0.02)',
-                                            border: `1.5px solid ${backgroundStyle === id ? 'rgba(139,92,246,0.4)' : 'transparent'}`,
-                                            boxShadow: backgroundStyle === id
-                                                ? '0 4px 16px rgba(139,92,246,0.1), 0 2px 8px rgba(0,0,0,0.04)'
-                                                : 'none',
-                                            color: backgroundStyle === id ? 'var(--text-primary)' : 'var(--text-secondary)',
-                                            fontWeight: backgroundStyle === id ? 500 : 400,
-                                        }}
-                                    >
-                                        <span className={`w-5 h-5 rounded-full ${preview} border border-white/40 shadow-sm flex-shrink-0`} />
-                                        <span className="text-sm font-light">{label}</span>
-                                        {backgroundStyle === id && (
-                                            <span className="ml-auto">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(139,92,246,0.8)" strokeWidth="2.5">
-                                                    <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
-                                                </svg>
-                                            </span>
-                                        )}
-                                    </button>
-                                ))}
+                                ).map(({ id, label, gradient, accent, emoji, isDark }) => {
+                                    const isActive = backgroundStyle === id;
+                                    return (
+                                        <button
+                                            key={id}
+                                            onClick={() => {
+                                                setBackgroundStyle(id);
+                                                setIsDarkMode(isDark);
+                                            }}
+                                            className="relative overflow-hidden rounded-2xl transition-all duration-300 active:scale-95"
+                                            style={{
+                                                border: `1.5px solid ${isActive ? accent : 'rgba(255,255,255,0.07)'}`,
+                                                boxShadow: isActive ? `0 0 20px ${accent}, 0 4px 12px rgba(0,0,0,0.3)` : '0 2px 8px rgba(0,0,0,0.2)',
+                                            }}
+                                        >
+                                            {/* Gradient preview */}
+                                            <div className="h-14 w-full" style={{ background: gradient }}>
+                                                <div className="h-full w-full flex items-center justify-center">
+                                                    <span className="text-2xl" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }}>{emoji}</span>
+                                                </div>
+                                                {/* Star particles for cosmic effect */}
+                                                <div className="absolute top-1 left-2 w-1 h-1 rounded-full" style={{ background: 'rgba(255,255,255,0.4)' }} />
+                                                <div className="absolute top-3 right-4 w-0.5 h-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.3)' }} />
+                                                <div className="absolute bottom-2 left-6 w-0.5 h-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.25)' }} />
+                                            </div>
+
+                                            {/* Label area */}
+                                            <div className="px-3 py-2 flex items-center gap-2" style={{ background: 'rgba(0,0,0,0.35)', backdropFilter: 'blur(8px)' }}>
+                                                {isActive && (
+                                                    <div className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: accent, boxShadow: `0 0 6px ${accent}` }} />
+                                                )}
+                                                <span className="text-xs font-medium truncate"
+                                                    style={{ color: isActive ? 'rgba(226,232,240,0.95)' : 'rgba(148,163,184,0.65)' }}>
+                                                    {label}
+                                                </span>
+                                                {isActive && (
+                                                    <svg className="ml-auto flex-shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                                        stroke={accent.replace('0.5)', '0.9)').replace('0.6)', '0.9)')} strokeWidth="3">
+                                                        <path d="M20 6L9 17l-5-5" strokeLinecap="round" strokeLinejoin="round" />
+                                                    </svg>
+                                                )}
+                                            </div>
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
                     </div>
@@ -424,12 +478,10 @@ export function Settings({ onBack }: SettingsProps) {
                     >
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444' }}>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                    </svg>
-                                </div>
+                                <motion.div whileHover={{ rotate: [0, -8, 8, -4, 0], scale: 1.1 }} transition={{ duration: 0.4 }}
+                                    className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(239,68,68,0.1)' }}>
+                                    <Lock1 size={16} color="#ef4444" variant="Bold" />
+                                </motion.div>
                                 <p className="text-sm font-medium text-theme-primary">
                                     {language === 'tr' ? 'Uygulama Kilidi (PIN)' : 'App Lock (PIN)'}
                                 </p>
@@ -506,12 +558,10 @@ export function Settings({ onBack }: SettingsProps) {
                     >
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6' }}>
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                                    </svg>
-                                </div>
+                                <motion.div animate={{ rotate: [0, 6, -6, 4, -4, 0] }} transition={{ duration: 2.5, repeat: Infinity, repeatDelay: 5 }}
+                                    className="w-8 h-8 rounded-full flex items-center justify-center" style={{ background: 'rgba(59,130,246,0.1)' }}>
+                                    <NotificationBell size={18} color="#3b82f6" variant="Bold" />
+                                </motion.div>
                                 <p className="text-sm font-medium text-theme-primary">
                                     {t.settings.dailyReminder}
                                 </p>
@@ -667,8 +717,8 @@ export function Settings({ onBack }: SettingsProps) {
                         </div>
                         <p className="text-xs font-light leading-relaxed" style={{ color: 'var(--text-secondary)', opacity: 0.8 }}>
                             {language === 'tr'
-                                ? 'Günlük düşüncelerini ve ruh halini kaydet, AI destekli içgörüler al, duygusal bahçeni büyüt.'
-                                : 'Your daily emotional compass. Record moods, gain AI-powered insights, and grow your inner garden.'}
+                                ? 'Günlük düşüncelerini ve ruh halini kaydet, AI destekli içgörüler al, ruh evrenini büyüt.'
+                                : 'Your daily emotional compass. Record moods, gain AI-powered insights, and grow your soul universe.'}
                         </p>
                         <div className="flex gap-4 pt-1">
                             <div className="text-center">
