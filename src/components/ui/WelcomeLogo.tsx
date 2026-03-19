@@ -1,9 +1,6 @@
 /**
- * WelcomeLogo — Premium 3D rotating crystal logo for the Welcome screen.
- *
- * Design: multi-faceted octahedral gem derived from Auracale's violet/gold theme.
- * Animation: slow Y-axis rotation via CSS perspective + Framer Motion floating.
- * No external deps beyond framer-motion.
+ * WelcomeLogo — Premium 3D crystal logo for the Welcome screen.
+ * Uses gentle ±15° oscillation (not full rotation) so the gem never collapses to a needle.
  */
 import { motion } from 'framer-motion';
 
@@ -11,234 +8,246 @@ interface WelcomeLogoProps {
     size?: number;
 }
 
-export function WelcomeLogo({ size = 140 }: WelcomeLogoProps) {
+export function WelcomeLogo({ size = 160 }: WelcomeLogoProps) {
     const s = size;
 
     return (
-        <div style={{ position: 'relative', width: s, height: s * 1.15, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{
+            position: 'relative',
+            width: s,
+            height: s * 1.2,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            isolation: 'isolate',
+        }}>
 
-            {/* ── Outer atmosphere glow ── */}
+            {/* ── Outer deep glow ── */}
+            <div style={{
+                position: 'absolute',
+                inset: '-40%',
+                borderRadius: '50%',
+                background: 'radial-gradient(circle, rgba(109,40,217,0.5) 0%, rgba(76,29,149,0.22) 45%, transparent 70%)',
+                filter: 'blur(28px)',
+                pointerEvents: 'none',
+            }} />
+
+            {/* ── Mid violet pulse ── */}
             <motion.div
-                animate={{ opacity: [0.35, 0.65, 0.35], scale: [1, 1.12, 1] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                animate={{ opacity: [0.4, 0.75, 0.4], scale: [0.92, 1.08, 0.92] }}
+                transition={{ duration: 3.8, repeat: Infinity, ease: 'easeInOut' }}
                 style={{
                     position: 'absolute',
-                    width: s * 1.55,
-                    height: s * 1.55,
+                    width: s * 1.3,
+                    height: s * 1.3,
                     borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(124,58,237,0.55) 0%, rgba(99,102,241,0.28) 45%, transparent 72%)',
-                    filter: `blur(${s * 0.12}px)`,
+                    background: 'radial-gradient(circle, rgba(124,58,237,0.38) 0%, transparent 68%)',
+                    filter: 'blur(18px)',
                     pointerEvents: 'none',
                 }}
             />
 
-            {/* ── Secondary golden accent glow ── */}
-            <motion.div
-                animate={{ opacity: [0.2, 0.45, 0.2], scale: [0.95, 1.08, 0.95] }}
-                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
-                style={{
-                    position: 'absolute',
-                    width: s * 1.1,
-                    height: s * 1.1,
-                    borderRadius: '50%',
-                    background: 'radial-gradient(circle, rgba(251,191,36,0.22) 0%, transparent 65%)',
-                    filter: `blur(${s * 0.08}px)`,
-                    pointerEvents: 'none',
-                }}
-            />
-
-            {/* ── Rotating ring ── */}
+            {/* ── Slow outer ring ── */}
             <motion.div
                 animate={{ rotate: 360 }}
-                transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+                transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
                 style={{
                     position: 'absolute',
-                    width: s * 1.28,
-                    height: s * 0.36,
+                    width: s * 1.35,
+                    height: s * 0.38,
                     borderRadius: '50%',
-                    border: '1px solid rgba(196,181,253,0.35)',
-                    boxShadow: '0 0 12px rgba(124,58,237,0.25)',
+                    border: '1px solid rgba(196,181,253,0.3)',
                     pointerEvents: 'none',
                 }}
             />
+            {/* ── Fast inner ring ── */}
             <motion.div
                 animate={{ rotate: -360 }}
-                transition={{ duration: 26, repeat: Infinity, ease: 'linear' }}
+                transition={{ duration: 12, repeat: Infinity, ease: 'linear' }}
                 style={{
                     position: 'absolute',
-                    width: s * 1.5,
+                    width: s * 1.08,
                     height: s * 0.28,
                     borderRadius: '50%',
-                    border: '0.5px solid rgba(196,181,253,0.18)',
+                    border: '0.5px solid rgba(167,139,250,0.22)',
                     pointerEvents: 'none',
                 }}
             />
 
-            {/* ── 3D rotating gem wrapper ── */}
+            {/* ── Gem: floating + gentle 3D tilt (NOT full Y rotation) ── */}
             <motion.div
-                /* Floating y-axis motion */
-                animate={{ y: [0, -10, 3, -7, 0] }}
-                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-                style={{ position: 'relative', perspective: `${s * 5}px` }}
-            >
-                {/* CSS 3D Y-rotation */}
-                <div style={{
-                    animation: 'logo-rotateY 22s linear infinite',
+                animate={{
+                    y: [0, -12, 3, -8, 0],
+                    rotateY: [-14, 14, -14],
+                    rotateX: [-4, 4, -4],
+                }}
+                transition={{
+                    y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+                    rotateY: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
+                    rotateX: { duration: 8, repeat: Infinity, ease: 'easeInOut', delay: 1 },
+                }}
+                style={{
+                    perspective: s * 6,
                     transformStyle: 'preserve-3d',
-                    filter: `drop-shadow(0 ${s * 0.07}px ${s * 0.2}px rgba(124,58,237,0.85))
-                             drop-shadow(0 0 ${s * 0.28}px rgba(124,58,237,0.6))`,
-                }}>
-                    <CrystalSVG size={s} />
-                </div>
+                    filter: [
+                        `drop-shadow(0 ${s * 0.06}px ${s * 0.18}px rgba(124,58,237,0.9))`,
+                        `drop-shadow(0 0 ${s * 0.22}px rgba(167,139,250,0.65))`,
+                        `drop-shadow(0 0 ${s * 0.08}px rgba(255,255,255,0.35))`,
+                    ].join(' '),
+                }}
+            >
+                <GemSVG size={s} />
             </motion.div>
 
             {/* ── Tip sparkle ── */}
             <motion.div
-                animate={{ opacity: [0, 1, 0], scale: [0.5, 1.2, 0.5] }}
-                transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
+                animate={{ opacity: [0, 1, 0.3, 1, 0], scale: [0.4, 1.3, 0.7, 1.2, 0.4] }}
+                transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
                 style={{
                     position: 'absolute',
-                    top: '4%',
+                    top: '3%',
                     left: '50%',
                     transform: 'translateX(-50%)',
-                    width: 6,
-                    height: 6,
+                    width: 7,
+                    height: 7,
                     borderRadius: '50%',
                     background: '#fff',
-                    boxShadow: '0 0 8px 3px rgba(255,255,255,0.9)',
+                    boxShadow: '0 0 10px 4px rgba(255,255,255,0.95), 0 0 20px 6px rgba(196,181,253,0.7)',
                     pointerEvents: 'none',
                 }}
             />
-
-            {/* CSS keyframe injected once */}
-            <style>{`
-                @keyframes logo-rotateY {
-                    0%   { transform: perspective(${s * 5}px) rotateY(0deg); }
-                    100% { transform: perspective(${s * 5}px) rotateY(360deg); }
-                }
-            `}</style>
         </div>
     );
 }
 
 /* ─────────────────────────────────────────────
-   The actual gem SVG — tall octahedral cut
-   Violet/indigo body, golden highlights
+   Large, premium multi-faceted gem SVG
+   Tall octahedral diamond cut — violet/gold
 ───────────────────────────────────────────── */
-function CrystalSVG({ size }: { size: number }) {
-    const w = size;
-    const h = size * 1.15;
+function GemSVG({ size }: { size: number }) {
     return (
         <svg
-            width={w}
-            height={h}
-            viewBox="0 0 100 115"
+            width={size}
+            height={size * 1.18}
+            viewBox="0 0 120 142"
             fill="none"
-            style={{ overflow: 'visible' }}
+            style={{ overflow: 'visible', display: 'block' }}
         >
             <defs>
-                {/* Crown (top) gradient */}
-                <linearGradient id="wl-crownL" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#f0eaff" />
-                    <stop offset="50%" stopColor="#a78bfa" stopOpacity="0.95" />
+                {/* Crown gradients */}
+                <linearGradient id="g-crL" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#f5f3ff" />
+                    <stop offset="40%" stopColor="#a78bfa" />
                     <stop offset="100%" stopColor="#5b21b6" />
                 </linearGradient>
-                <linearGradient id="wl-crownR" x1="100%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#c7b2fd" />
-                    <stop offset="100%" stopColor="#7c3aed" stopOpacity="0.85" />
+                <linearGradient id="g-crR" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#ddd6fe" />
+                    <stop offset="55%" stopColor="#7c3aed" />
+                    <stop offset="100%" stopColor="#4c1d95" />
                 </linearGradient>
-                {/* Pavilion (bottom) gradient */}
-                <linearGradient id="wl-pavL" x1="0%" y1="0%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#6d28d9" />
+                <linearGradient id="g-crFr" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stopColor="#c4b5fd" stopOpacity="0.9" />
+                    <stop offset="100%" stopColor="#6d28d9" stopOpacity="0.6" />
+                </linearGradient>
+                {/* Table */}
+                <linearGradient id="g-table" x1="20%" y1="0%" x2="80%" y2="100%">
+                    <stop offset="0%" stopColor="#ede9fe" />
+                    <stop offset="100%" stopColor="#c4b5fd" stopOpacity="0.85" />
+                </linearGradient>
+                {/* Pavilion */}
+                <linearGradient id="g-pvL" x1="0%" y1="0%" x2="60%" y2="100%">
+                    <stop offset="0%" stopColor="#7c3aed" />
                     <stop offset="100%" stopColor="#1e0050" />
                 </linearGradient>
-                <linearGradient id="wl-pavR" x1="100%" y1="0%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.9" />
+                <linearGradient id="g-pvR" x1="100%" y1="0%" x2="40%" y2="100%">
+                    <stop offset="0%" stopColor="#6d28d9" stopOpacity="0.95" />
                     <stop offset="100%" stopColor="#2e1065" />
                 </linearGradient>
-                {/* Table top */}
-                <linearGradient id="wl-table" x1="50%" y1="0%" x2="50%" y2="100%">
-                    <stop offset="0%" stopColor="#ede9fe" />
-                    <stop offset="100%" stopColor="#c4b5fd" stopOpacity="0.9" />
+                <linearGradient id="g-pvFr" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <stop offset="0%" stopColor="#4c1d95" stopOpacity="0.7" />
+                    <stop offset="100%" stopColor="#0f0527" />
                 </linearGradient>
-                {/* Gold accent */}
-                <linearGradient id="wl-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+                {/* Gold girdle accent */}
+                <linearGradient id="g-gold" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="#fde68a" stopOpacity="0" />
-                    <stop offset="50%" stopColor="#fbbf24" stopOpacity="0.7" />
-                    <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
+                    <stop offset="30%" stopColor="#fbbf24" stopOpacity="0.8" />
+                    <stop offset="70%" stopColor="#fde68a" stopOpacity="0.6" />
+                    <stop offset="100%" stopColor="#fbbf24" stopOpacity="0" />
                 </linearGradient>
-                {/* Inner glow filter */}
-                <filter id="wl-glow">
-                    <feGaussianBlur stdDeviation="3.5" />
-                </filter>
-                <filter id="wl-softglow">
-                    <feGaussianBlur stdDeviation="1.5" />
+                {/* Inner glow */}
+                <filter id="g-glow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
                 </filter>
             </defs>
 
-            {/* Soft inner glow */}
-            <ellipse cx="50" cy="56" rx="26" ry="20" fill="#7c3aed" filter="url(#wl-glow)" opacity="0.45" />
+            {/* Inner depth glow */}
+            <ellipse cx="60" cy="68" rx="28" ry="22" fill="#7c3aed" opacity="0.4" style={{ filter: 'blur(8px)' }} />
 
-            {/* ── Pavilion (lower half) ── */}
-            {/* Left pavilion face */}
-            <polygon points="4,50 50,58 50,112" fill="url(#wl-pavL)" />
-            {/* Right pavilion face */}
-            <polygon points="96,50 50,58 50,112" fill="url(#wl-pavR)" />
-            {/* Front pavilion highlight */}
-            <polygon points="4,50 50,58 96,50 50,66" fill="#6d28d9" opacity="0.55" />
+            {/* ═══ PAVILION (lower) ═══ */}
+            <polygon points="5,62 60,72 60,138" fill="url(#g-pvL)" />
+            <polygon points="115,62 60,72 60,138" fill="url(#g-pvR)" />
+            <polygon points="5,62 60,72 115,62 60,80" fill="url(#g-pvFr)" />
 
-            {/* ── Crown (upper half) ── */}
-            {/* Left crown main */}
-            <polygon points="4,50 50,58 20,22 50,4" fill="url(#wl-crownL)" />
-            {/* Right crown main */}
-            <polygon points="96,50 50,58 80,22 50,4" fill="url(#wl-crownR)" />
-            {/* Left crown secondary */}
-            <polygon points="4,50 50,58 20,22" fill="#a78bfa" opacity="0.25" />
-            {/* Right crown secondary */}
-            <polygon points="96,50 50,58 80,22" fill="#c4b5fd" opacity="0.18" />
+            {/* Pavilion sub-facets */}
+            <polygon points="5,62 30,78 60,72" fill="#6d28d9" opacity="0.3" />
+            <polygon points="115,62 90,78 60,72" fill="#8b5cf6" opacity="0.22" />
 
-            {/* ── Table (flat top) ── */}
-            <polygon points="20,22 80,22 50,4" fill="url(#wl-table)" opacity="0.92" />
+            {/* ═══ CROWN (upper) ═══ */}
+            <polygon points="5,62 60,72 22,26 60,5" fill="url(#g-crL)" />
+            <polygon points="115,62 60,72 98,26 60,5" fill="url(#g-crR)" />
+            <polygon points="5,62 60,72 98,26 60,5" fill="url(#g-crFr)" opacity="0.18" />
 
-            {/* ── Girdle edge line ── */}
-            <line x1="4" y1="50" x2="96" y2="50" stroke="#c4b5fd" strokeWidth="1" strokeOpacity="0.6" />
+            {/* Crown sub-facets */}
+            <polygon points="22,26 60,5 60,72 5,62" fill="#a78bfa" opacity="0.12" />
+            <polygon points="22,26 60,72 42,44" fill="#c4b5fd" opacity="0.15" />
+            <polygon points="98,26 60,72 78,44" fill="#ddd6fe" opacity="0.12" />
 
-            {/* ── Crown star facet lines ── */}
-            <line x1="50" y1="58" x2="20" y2="22" stroke="#e9d5ff" strokeWidth="0.7" strokeOpacity="0.55" />
-            <line x1="50" y1="58" x2="80" y2="22" stroke="#c4b5fd" strokeWidth="0.7" strokeOpacity="0.6" />
-            <line x1="50" y1="58" x2="50" y2="4" stroke="#f5f3ff" strokeWidth="0.8" strokeOpacity="0.45" />
+            {/* ═══ TABLE (top) ═══ */}
+            <polygon points="22,26 98,26 60,5" fill="url(#g-table)" />
+            <polygon points="22,26 98,26 60,5" stroke="#e9d5ff" strokeWidth="0.5" strokeOpacity="0.5" fill="none" />
 
-            {/* ── Pavilion star lines ── */}
-            <line x1="50" y1="58" x2="16" y2="80" stroke="#c4b5fd" strokeWidth="0.5" strokeOpacity="0.3" />
-            <line x1="50" y1="58" x2="84" y2="78" stroke="#a78bfa" strokeWidth="0.5" strokeOpacity="0.35" />
-            <line x1="50" y1="58" x2="50" y2="105" stroke="#c4b5fd" strokeWidth="0.6" strokeOpacity="0.28" />
+            {/* ═══ GIRDLE LINE ═══ */}
+            <line x1="5" y1="62" x2="115" y2="62" stroke="#c4b5fd" strokeWidth="1.2" strokeOpacity="0.55" />
+            {/* Gold girdle band */}
+            <rect x="5" y="59.5" width="110" height="5" fill="url(#g-gold)" opacity="0.7" />
 
-            {/* ── Golden equatorial accent ── */}
-            <rect x="4" y="48" width="92" height="4" fill="url(#wl-gold)" opacity="0.65" />
+            {/* ═══ STAR FACET LINES — Crown ═══ */}
+            <line x1="60" y1="72" x2="22" y2="26" stroke="#e9d5ff" strokeWidth="0.8" strokeOpacity="0.6" />
+            <line x1="60" y1="72" x2="98" y2="26" stroke="#c4b5fd" strokeWidth="0.8" strokeOpacity="0.65" />
+            <line x1="60" y1="72" x2="60" y2="5"  stroke="#f5f3ff" strokeWidth="0.9" strokeOpacity="0.5" />
+            <line x1="60" y1="72" x2="5"  y2="62" stroke="#a78bfa" strokeWidth="0.5" strokeOpacity="0.4" />
+            <line x1="60" y1="72" x2="115" y2="62" stroke="#a78bfa" strokeWidth="0.5" strokeOpacity="0.4" />
 
-            {/* ── Crown edge highlights ── */}
-            <line x1="50" y1="4" x2="4" y2="50" stroke="#f5f3ff" strokeWidth="1.8" strokeOpacity="0.9" strokeLinecap="round" />
-            <line x1="50" y1="4" x2="96" y2="50" stroke="#ede9fe" strokeWidth="1.6" strokeOpacity="0.85" strokeLinecap="round" />
-            <line x1="20" y1="22" x2="4" y2="50" stroke="#c4b5fd" strokeWidth="1" strokeOpacity="0.7" />
-            <line x1="80" y1="22" x2="96" y2="50" stroke="#c4b5fd" strokeWidth="1" strokeOpacity="0.7" />
+            {/* Star facet lines — Pavilion */}
+            <line x1="60" y1="72" x2="18" y2="95"  stroke="#c4b5fd" strokeWidth="0.5" strokeOpacity="0.3" />
+            <line x1="60" y1="72" x2="102" y2="93" stroke="#a78bfa" strokeWidth="0.5" strokeOpacity="0.32" />
+            <line x1="60" y1="72" x2="60"  y2="130" stroke="#c4b5fd" strokeWidth="0.6" strokeOpacity="0.25" />
 
-            {/* ── Culet point glow ── */}
-            <circle cx="50" cy="112" r="2" fill="#a78bfa" opacity="0.7" style={{ filter: 'blur(1.5px)' }} />
+            {/* ═══ CROWN EDGE HIGHLIGHTS ═══ */}
+            <line x1="60" y1="5"  x2="5"   y2="62" stroke="#f5f3ff" strokeWidth="2.2" strokeOpacity="0.92" strokeLinecap="round" />
+            <line x1="60" y1="5"  x2="115" y2="62" stroke="#ede9fe" strokeWidth="2"   strokeOpacity="0.85" strokeLinecap="round" />
+            <line x1="22" y1="26" x2="5"   y2="62" stroke="#c4b5fd" strokeWidth="1.2" strokeOpacity="0.7" strokeLinecap="round" />
+            <line x1="98" y1="26" x2="115" y2="62" stroke="#c4b5fd" strokeWidth="1.2" strokeOpacity="0.7" strokeLinecap="round" />
+            <line x1="22" y1="26" x2="98"  y2="26" stroke="#ddd6fe" strokeWidth="0.8" strokeOpacity="0.55" />
 
-            {/* ── Primary specular highlight ── */}
-            <ellipse cx="30" cy="28" rx="7" ry="2.5" fill="#fff" opacity="0.96"
-                transform="rotate(-48 30 28)" style={{ filter: 'blur(0.5px)' }} />
-            {/* ── Secondary specular ── */}
-            <ellipse cx="65" cy="18" rx="4" ry="1.5" fill="#fff" opacity="0.75"
-                transform="rotate(22 65 18)" />
-            {/* ── Tip star ── */}
-            <circle cx="50" cy="4" r="3" fill="#fff" opacity="0.95" style={{ filter: 'blur(0.6px)' }} />
-            {/* ── Right table glint ── */}
-            <line x1="70" y1="14" x2="80" y2="28" stroke="#fff" strokeWidth="1.4"
-                strokeOpacity="0.7" strokeLinecap="round" />
+            {/* ═══ CULET ═══ */}
+            <circle cx="60" cy="138" r="2.5" fill="#a78bfa" opacity="0.6" style={{ filter: 'blur(2px)' }} />
 
-            {/* ── Sub-facet shimmer strip ── */}
-            <polygon points="30,50 50,58 70,50 50,44" fill="#e9d5ff" opacity="0.12" />
+            {/* ═══ SPECULAR HIGHLIGHTS ═══ */}
+            {/* Primary left-upper */}
+            <ellipse cx="34" cy="32" rx="9" ry="3" fill="#fff" opacity="0.96"
+                transform="rotate(-52 34 32)" style={{ filter: 'blur(0.6px)' }} />
+            {/* Secondary right upper */}
+            <ellipse cx="80" cy="21" rx="5" ry="2" fill="#fff" opacity="0.82"
+                transform="rotate(24 80 21)" style={{ filter: 'blur(0.4px)' }} />
+            {/* Tip star */}
+            <circle cx="60" cy="5" r="4" fill="#fff" opacity="0.97" style={{ filter: 'blur(0.7px)' }} />
+            {/* Right crown glint */}
+            <line x1="86" y1="18" x2="98" y2="34" stroke="#fff" strokeWidth="1.6" strokeOpacity="0.72" strokeLinecap="round" />
+            {/* Small sub-facet glint */}
+            <ellipse cx="42" cy="50" rx="3" ry="1.2" fill="#fff" opacity="0.55"
+                transform="rotate(-30 42 50)" style={{ filter: 'blur(0.3px)' }} />
         </svg>
     );
 }

@@ -2,7 +2,6 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../contexts/LanguageContext';
 import { AuroraBackground } from './ui/AuroraBackground';
-import { BlurText } from './ui/BlurText';
 import { FloatingOrbs } from './ui/FloatingOrbs';
 import { MagneticButton } from './ui/MagneticButton';
 import { ArrowRight } from 'iconsax-react';
@@ -29,23 +28,28 @@ export const WelcomePrompt: React.FC<WelcomePromptProps> = ({ onStartJournal, on
                 className="relative z-10 text-center space-y-10 max-w-sm w-full mx-auto"
             >
                 {/* 3D Crystal Logo */}
-                <div className="mx-auto flex items-center justify-center" style={{ width: 150, height: 175 }}>
-                    <WelcomeLogo size={140} />
+                <div className="mx-auto flex items-center justify-center" style={{ width: 160, height: 190 }}>
+                    <WelcomeLogo size={150} />
                 </div>
 
                 {/* Headline */}
                 <div className="space-y-4">
-                    <h1
+                    <motion.h1
+                        initial={{ opacity: 0, y: 12, filter: 'blur(8px)' }}
+                        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                        transition={{ delay: 0.15, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                         className="text-4xl font-semibold tracking-tight"
-                        style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic' }}
+                        style={{
+                            fontFamily: 'var(--font-display)',
+                            fontStyle: 'italic',
+                            background: 'linear-gradient(135deg, #f5f3ff 0%, #c4b5fd 45%, #a78bfa 100%)',
+                            WebkitBackgroundClip: 'text',
+                            WebkitTextFillColor: 'transparent',
+                            backgroundClip: 'text',
+                        }}
                     >
-                        <BlurText
-                            text={language === 'tr' ? 'Hoş Geldin.' : 'Welcome back.'}
-                            className="text-gradient"
-                            delay={0.1}
-                            staggerDelay={0.12}
-                        />
-                    </h1>
+                        {language === 'tr' ? 'Hoş Geldin.' : 'Welcome back.'}
+                    </motion.h1>
                     <motion.p
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
