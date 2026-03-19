@@ -6,6 +6,7 @@ import { BlurText } from './ui/BlurText';
 import { FloatingOrbs } from './ui/FloatingOrbs';
 import { MagneticButton } from './ui/MagneticButton';
 import { ArrowRight } from 'iconsax-react';
+import { WelcomeLogo } from './ui/WelcomeLogo';
 
 interface WelcomePromptProps {
     onStartJournal: () => void;
@@ -27,39 +28,10 @@ export const WelcomePrompt: React.FC<WelcomePromptProps> = ({ onStartJournal, on
                 transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 className="relative z-10 text-center space-y-10 max-w-sm w-full mx-auto"
             >
-                {/* Logo/Icon */}
-                <motion.div
-                    animate={{
-                        y: [0, -12, 4, -8, 0],
-                        rotate: [0, 2, -1, 2, 0],
-                    }}
-                    transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                    className="mx-auto relative"
-                    style={{ width: 96, height: 96 }}
-                >
-                    {/* Outer glow ring */}
-                    <motion.div
-                        className="absolute inset-0 rounded-full"
-                        animate={{ opacity: [0.4, 0.8, 0.4], scale: [1, 1.15, 1] }}
-                        transition={{ duration: 3, repeat: Infinity }}
-                        style={{
-                            background: 'radial-gradient(circle, rgba(124,58,237,0.4) 0%, rgba(20,184,166,0.2) 50%, transparent 70%)',
-                            filter: 'blur(12px)',
-                        }}
-                    />
-                    {/* Glass circle */}
-                    <div
-                        className="w-24 h-24 rounded-full flex items-center justify-center text-5xl relative z-10"
-                        style={{
-                            background: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(20,184,166,0.15))',
-                            border: '1px solid rgba(255,255,255,0.15)',
-                            boxShadow: '0 8px 32px rgba(0,0,0,0.4), 0 0 40px rgba(124,58,237,0.2), inset 0 1px 0 rgba(255,255,255,0.12)',
-                            backdropFilter: 'blur(16px)',
-                        }}
-                    >
-                        ✨
-                    </div>
-                </motion.div>
+                {/* 3D Crystal Logo */}
+                <div className="mx-auto flex items-center justify-center" style={{ width: 150, height: 175 }}>
+                    <WelcomeLogo size={140} />
+                </div>
 
                 {/* Headline */}
                 <div className="space-y-4">
