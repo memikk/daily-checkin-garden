@@ -440,11 +440,11 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
         style={{
           position: 'relative',
           width: '100%',
-          height: 300,
+          height: 360,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          perspective: '1200px',
+          perspective: '1400px',
           cursor: 'grab',
           overflow: 'hidden',
         }}
@@ -464,15 +464,33 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
         {/* Luminous timeline rail */}
         <div style={{
           position: 'absolute',
-          left: '10%',
-          right: '10%',
+          left: '8%',
+          right: '8%',
           top: '50%',
           height: 1,
           transform: 'translateY(-50%)',
-          background: 'linear-gradient(90deg, transparent 0%, rgba(124,58,237,0.1) 20%, rgba(167,139,250,0.22) 50%, rgba(124,58,237,0.1) 80%, transparent 100%)',
+          background: 'linear-gradient(90deg, transparent 0%, rgba(124,58,237,0.12) 15%, rgba(167,139,250,0.35) 50%, rgba(124,58,237,0.12) 85%, transparent 100%)',
           pointerEvents: 'none',
           zIndex: 2,
         }} />
+        {/* Active node pulse on rail */}
+        <motion.div
+          animate={{ scale: [1, 1.6, 1], opacity: [0.6, 1, 0.6] }}
+          transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: 8,
+            height: 8,
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(196,181,253,0.95) 0%, rgba(124,58,237,0.6) 60%, transparent 100%)',
+            boxShadow: '0 0 12px 4px rgba(167,139,250,0.55)',
+            pointerEvents: 'none',
+            zIndex: 3,
+          }}
+        />
 
         {/* Loading */}
         {loading && (
@@ -573,18 +591,23 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
           const diff = i - activeIndex;
           const absDiff = Math.abs(diff);
           const sign = Math.sign(diff);
-          if (absDiff > 4) return null;
+          if (absDiff > 3) return null;
 
           const dateStr = `${viewDate.getFullYear()}-${String(viewDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
           const entry = entries.find(e => e.date === dateStr);
           const isToday = dateStr === todayStr;
           const isActive = diff === 0;
 
-          const baseX = diff * 132;
-          const z = -absDiff * 65;
-          const rotY = sign !== 0 ? sign * -28 : 0;
-          const scale = isActive ? 1 : Math.max(0.52, 0.8 - absDiff * 0.09);
-          const opacity = 1 - absDiff * 0.2;
+          // Premium coverflow depth values
+          const baseX = diff * 150;
+          const z = -absDiff * 90;
+          const rotY = sign !== 0 ? sign * -35 : 0;
+          const scale = isActive ? 1 : Math.max(0.46, 0.74 - absDiff * 0.14);
+          const opacity = isActive ? 1 : Math.max(0.28, 1 - absDiff * 0.38);
+          const blurPx = absDiff === 0 ? 0 : absDiff === 1 ? 1.5 : 3.5;
+
+          // Gem size per position
+          const gemSize = isActive ? 212 : absDiff === 1 ? 126 : 96;
 
           return (
             <motion.div
@@ -595,9 +618,9 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
                 rotateY: rotY,
                 scale,
                 opacity,
-                filter: absDiff > 0 ? `blur(${absDiff * 1.5}px)` : 'blur(0px)',
+                filter: blurPx > 0 ? `blur(${blurPx}px)` : 'blur(0px)',
               }}
-              transition={{ type: 'spring', stiffness: 280, damping: 26 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 28, mass: 0.9 }}
               onClick={() => {
                 if (!isActive) {
                   goTo(i);
@@ -608,7 +631,7 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
               style={{
                 position: 'absolute',
                 transformStyle: 'preserve-3d',
-                zIndex: 50 - absDiff,
+                zIndex: 50 - absDiff * 10,
                 cursor: isActive && entry ? 'pointer' : absDiff > 0 ? 'pointer' : 'default',
               }}
             >
@@ -617,7 +640,7 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
                 entry={entry}
                 isToday={isToday}
                 isActive={isActive}
-                size={isActive ? 186 : 118}
+                size={gemSize}
                 language={language}
               />
             </motion.div>
@@ -659,28 +682,29 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
       <AnimatePresence mode="wait">
         <motion.div
           key={activeDateStr}
-          initial={{ opacity: 0, y: 14, scale: 0.96 }}
-          animate={{ opacity: 1,  y: 0,  scale: 1    }}
-          exit={{ opacity: 0,    y: -10, scale: 0.97 }}
-          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: 0, y: 16, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -8, scale: 0.97 }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
           style={{
-            margin: '12px 20px 0',
-            padding: '16px 20px',
-            borderRadius: 20,
+            margin: '16px 20px 0',
+            padding: '18px 22px',
+            borderRadius: 22,
             background: ml
-              ? `linear-gradient(135deg, rgba(14,12,32,0.88) 0%, rgba(10,18,40,0.78) 100%)`
-              : 'rgba(10,12,28,0.55)',
+              ? `linear-gradient(135deg, rgba(12,10,30,0.92) 0%, rgba(8,16,38,0.84) 100%)`
+              : 'rgba(8,10,24,0.6)',
             border: ml
-              ? `1px solid ${ml.color}28`
-              : '1px solid rgba(52,211,153,0.08)',
-            backdropFilter: 'blur(18px)',
+              ? `1px solid ${ml.color}30`
+              : '1px solid rgba(124,58,237,0.12)',
+            backdropFilter: 'blur(22px)',
+            WebkitBackdropFilter: 'blur(22px)',
             boxShadow: ml
-              ? `0 8px 32px rgba(0,0,0,0.35), 0 0 0 1px ${ml.color}10, inset 0 1px 0 rgba(255,255,255,0.05)`
-              : '0 4px 20px rgba(0,0,0,0.28)',
+              ? `0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px ${ml.color}12, inset 0 1px 0 rgba(255,255,255,0.06)`
+              : '0 6px 24px rgba(0,0,0,0.32)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
-            gap: 8,
+            gap: 10,
             position: 'relative',
             overflow: 'hidden',
           }}
@@ -696,127 +720,141 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
 
           {activeEntry && ml ? (
             <>
-              {/* Emoji + mood label in one row */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{
+              {/* Row: emoji + mood + date */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%' }}>
+                {/* Emoji with glow */}
+                <div style={{
+                  width: 52, height: 52, flexShrink: 0,
+                  borderRadius: 16,
+                  background: `radial-gradient(circle, ${ml.color}22 0%, transparent 70%)`,
+                  border: `1px solid ${ml.color}28`,
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
                   fontSize: '28px',
                   filter: `drop-shadow(0 0 10px ${ml.color}88)`,
-                  lineHeight: 1,
+                  boxShadow: `0 0 20px ${ml.color}18`,
                 }}>
                   {ml.emoji}
-                </span>
-                <div>
+                </div>
+
+                {/* Mood name + date */}
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{
-                    fontSize: '18px',
-                    fontWeight: 600,
-                    color: 'rgba(248,246,255,0.95)',
+                    fontSize: '19px',
+                    fontWeight: 700,
+                    color: 'rgba(248,246,255,0.97)',
                     fontFamily: 'var(--font-display)',
                     letterSpacing: '0.01em',
                     lineHeight: 1.1,
+                    marginBottom: 3,
                   }}>
                     {language === 'tr' ? ml.tr : ml.en}
-                  </p>
-                  {/* Date — large, readable */}
-                  <p style={{
-                    fontSize: '13px',
-                    fontWeight: 500,
-                    color: `${ml.color}cc`,
-                    fontFamily: 'var(--font-body)',
-                    letterSpacing: '0.02em',
-                    marginTop: 2,
-                    textTransform: 'capitalize',
-                  }}>
-                    {activeDateFormatted}
                     {isActiveDayToday && (
                       <span style={{
-                        marginLeft: 6,
-                        fontSize: '10px',
+                        marginLeft: 8,
+                        fontSize: '9px',
                         background: `${ml.color}22`,
-                        border: `1px solid ${ml.color}44`,
+                        border: `1px solid ${ml.color}40`,
                         color: ml.color,
                         borderRadius: 8,
-                        padding: '1px 6px',
+                        padding: '2px 7px',
                         verticalAlign: 'middle',
                         fontFamily: '"SF Mono", monospace',
-                        letterSpacing: '0.08em',
+                        letterSpacing: '0.1em',
                         textTransform: 'uppercase',
                       }}>
                         {language === 'tr' ? 'bugün' : 'today'}
                       </span>
                     )}
                   </p>
+                  <p style={{
+                    fontSize: '12px',
+                    color: `${ml.color}bb`,
+                    fontFamily: 'var(--font-body)',
+                    letterSpacing: '0.02em',
+                    textTransform: 'capitalize',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}>
+                    {activeDateFormatted}
+                  </p>
                 </div>
+
+                {/* Tap arrow */}
+                {activeEntry?.content && (
+                  <div style={{
+                    width: 32, height: 32, flexShrink: 0,
+                    borderRadius: 10,
+                    background: `${ml.color}14`,
+                    border: `1px solid ${ml.color}28`,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: '14px',
+                    color: `${ml.color}cc`,
+                  }}>›</div>
+                )}
               </div>
 
-              {/* AI reflection badge */}
-              {activeEntry.ai_reflection && (
-                <motion.div
-                  animate={{ opacity: [0.6, 1, 0.6] }}
-                  transition={{ duration: 2.5, repeat: Infinity }}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 5,
-                    padding: '3px 10px',
-                    borderRadius: 20,
-                    background: 'rgba(124,58,237,0.12)',
-                    border: '1px solid rgba(167,139,250,0.22)',
-                  }}
-                >
-                  <div style={{
-                    width: 5, height: 5, borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #c4b5fd, #818cf8)',
-                    boxShadow: '0 0 6px rgba(167,139,250,0.8)',
-                  }} />
-                  <span style={{
-                    fontSize: '9px',
-                    color: 'rgba(167,139,250,0.8)',
-                    fontFamily: '"SF Mono", monospace',
-                    letterSpacing: '0.1em',
-                  }}>
-                    AI REFLECTION
-                  </span>
-                </motion.div>
-              )}
+              {/* Divider */}
+              <div style={{ width: '100%', height: 1, background: `linear-gradient(90deg, transparent, ${ml.color}20, transparent)` }} />
 
-              {/* Tap hint */}
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: [0, 0.55, 0] }}
-                transition={{ duration: 3, delay: 1.2, repeat: 2 }}
-                style={{
+              {/* Bottom row: gem name + AI badge */}
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                <span style={{
                   fontSize: '10px',
-                  color: `${ml.color}70`,
+                  color: 'rgba(167,139,250,0.45)',
                   fontFamily: '"SF Mono", monospace',
                   letterSpacing: '0.14em',
                   textTransform: 'uppercase',
-                }}
-              >
-                {language === 'tr' ? '⊙ Açmak için dokun' : '⊙ Tap to open'}
-              </motion.p>
+                }}>
+                  {language === 'tr' ? '⊙ dokun' : '⊙ tap to open'}
+                </span>
+                {activeEntry.ai_reflection && (
+                  <motion.div
+                    animate={{ opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 2.8, repeat: Infinity }}
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 4,
+                      padding: '2px 8px',
+                      borderRadius: 20,
+                      background: 'rgba(124,58,237,0.1)',
+                      border: '1px solid rgba(167,139,250,0.18)',
+                    }}
+                  >
+                    <div style={{
+                      width: 4, height: 4, borderRadius: '50%',
+                      background: '#c4b5fd',
+                      boxShadow: '0 0 5px rgba(167,139,250,0.9)',
+                    }} />
+                    <span style={{
+                      fontSize: '8px',
+                      color: 'rgba(167,139,250,0.75)',
+                      fontFamily: '"SF Mono", monospace',
+                      letterSpacing: '0.1em',
+                    }}>AI</span>
+                  </motion.div>
+                )}
+              </div>
             </>
           ) : (
-            <div style={{ padding: '4px 0', textAlign: 'center' }}>
+            <div style={{ padding: '6px 0', textAlign: 'center', width: '100%' }}>
+              <p style={{ fontSize: '26px', marginBottom: 6, opacity: 0.35 }}>◌</p>
               <p style={{
-                fontSize: '28px',
-                marginBottom: 4,
-                opacity: 0.4,
-              }}>◌</p>
-              <p style={{
-                fontSize: '13px',
+                fontSize: '14px',
                 fontWeight: 500,
-                color: 'rgba(248,246,255,0.65)',
+                color: 'rgba(248,246,255,0.55)',
                 fontFamily: 'var(--font-display)',
-                letterSpacing: '0.01em',
-                marginBottom: 2,
+                textTransform: 'capitalize',
+                marginBottom: 4,
               }}>
                 {activeDateFormatted}
               </p>
               <p style={{
-                fontSize: '11px',
-                color: 'rgba(110,231,183,0.35)',
+                fontSize: '10px',
+                color: 'rgba(124,58,237,0.4)',
                 fontFamily: '"SF Mono", monospace',
-                letterSpacing: '0.1em',
+                letterSpacing: '0.12em',
               }}>
-                {language === 'tr' ? 'kayıt yok' : 'no entry'}
+                {language === 'tr' ? '— kayıt yok —' : '— no entry —'}
               </p>
             </div>
           )}
