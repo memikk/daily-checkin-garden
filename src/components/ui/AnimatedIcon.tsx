@@ -48,7 +48,7 @@ export function AnimatedIcon({
     icon: Icon,
     animate = 'hover-scale',
     color,
-    hoverColor,
+    hoverColor: _hoverColor,
     size = 20,
     variant = 'Linear',
     className,

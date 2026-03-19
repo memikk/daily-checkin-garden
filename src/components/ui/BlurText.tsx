@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import type { Variants } from 'framer-motion';
 import { motion } from 'framer-motion';
 
 interface BlurTextProps {
@@ -16,7 +16,7 @@ export function BlurText({
     delay = 0,
     duration = 0.6,
     staggerDelay = 0.08,
-    as: Tag = 'span',
+    as: _as = 'span',
 }: BlurTextProps) {
     const words = text.split(' ');
 
@@ -33,7 +33,7 @@ export function BlurText({
             y: 0,
             transition: { duration, ease: [0.22, 1, 0.36, 1] },
         },
-    };
+    } as Variants;
 
     return (
         <motion.span
