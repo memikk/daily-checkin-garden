@@ -124,11 +124,18 @@ app.get('/api/garden', (req, res) => {
     try {
         const { start, end } = req.query; // YYYY-MM-DD
 
-        let query = 'SELECT * FROM entries';
+        // Ensure 'is_sacrificed' column exists
+        try {
+            db.exec('ALTER TABLE entries ADD COLUMN is_sacrificed INTEGER DEFAULT 0');
+        } catch (e) {
+            // Ignore if column already exists
+        }
+
+        let query = 'SELECT * FROM entries WHERE is_sacrificed = 0';
         const params = [];
 
         if (start && end) {
-            query += ' WHERE date BETWEEN ? AND ?';
+            query += ' AND date BETWEEN ? AND ?';
             params.push(start, end);
         }
 
@@ -516,6 +523,48 @@ app.post('/api/unsubscribe', (req, res) => {
     } catch (error) {
         console.error('Error removing subscription:', error);
         res.status(500).json({ error: 'Failed to remove subscription' });
+    }
+});
+
+/**
+ * POST /api/ritual
+ * Trigger a cosmic reflection based on recent gems
+ */
+app.post('/api/ritual', async (req, res) => {
+    try {
+        const { gemCount, recentMoods, language, selectedGemIds } = req.body;
+        if (!gemCount || !recentMoods) {
+            return res.status(400).json({ error: 'Missing gem data for ritual' });
+        }
+
+        // 1. Mark selected gems as sacrificed if IDs are provided
+        if (selectedGemIds && Array.isArray(selectedGemIds)) {
+            const placeholders = selectedGemIds.map(() => '?').join(',');
+            db.prepare(`UPDATE entries SET is_sacrificed = 1 WHERE date IN (${placeholders})`).run(...selectedGemIds);
+            console.log(`🌌 Sacrificed ${selectedGemIds.length} gems in ritual`);
+        }
+
+        const { generateCosmicRitual } = await import('./gemini.js');
+        const reflection = await generateCosmicRitual(gemCount, recentMoods, language || 'en');
+        
+        res.json({ success: true, reflection });
+    } catch (error) {
+        console.error('Ritual API failed:', error);
+        res.status(500).json({ error: 'Failed to perform cosmic ritual' });
+    }
+});
+
+/**
+ * GET /api/stats
+ * Get cosmic ritual statistics
+ */
+app.get('/api/stats', (req, res) => {
+    try {
+        const result = db.prepare('SELECT COUNT(*) as total FROM entries WHERE is_sacrificed = 1').get();
+        res.json({ success: true, totalGemsSacrificed: result.total || 0 });
+    } catch (error) {
+        console.error('Stats API failed:', error);
+        res.status(500).json({ error: 'Failed to fetch stats' });
     }
 });
 

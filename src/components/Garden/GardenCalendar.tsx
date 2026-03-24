@@ -5,7 +5,7 @@ import { CrystalSlot } from './CrystalSlot';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import type { GardenEntry } from '../../services/api';
-import { syncLocalDataToBackend, getAllSessions } from '../../services/storage';
+import { getAllSessions } from '../../services/storage';
 import { ArrowLeft2, ArrowRight2 } from 'iconsax-react';
 import { StarfieldCanvas } from '../ui/StarfieldCanvas';
 import { AuroraBackground } from '../ui/AuroraBackground';
@@ -78,8 +78,6 @@ export const GardenCalendar: React.FC<GardenCalendarProps> = ({ onSelectDay, isN
     useEffect(() => {
         const init = async () => {
             setMounted(true);
-            // Sync local data to backend once on mount
-            await syncLocalDataToBackend();
             // Then fetch initial data
             fetchData();
         };

@@ -78,10 +78,21 @@ export function initDB() {
         )
     `);
 
+    db.pragma('wal_autocheckpoint = 1000');
+    console.log('⚡ WAL autocheckpoint set to 1000');
+
     // Migration: Add language column if it doesn't exist
     try {
         db.exec("ALTER TABLE subscriptions ADD COLUMN language TEXT DEFAULT 'en'");
         console.log('✅ Added language column to subscriptions table');
+    } catch (e) {
+        // Column already exists
+    }
+
+    // Migration: Add is_sacrificed column to entries
+    try {
+        db.exec("ALTER TABLE entries ADD COLUMN is_sacrificed BOOLEAN DEFAULT 0");
+        console.log('✅ Added is_sacrificed column to entries table');
     } catch (e) {
         // Column already exists
     }

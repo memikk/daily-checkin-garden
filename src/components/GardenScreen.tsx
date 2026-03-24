@@ -11,11 +11,18 @@ import { WhisperingCrystal } from './Garden/WhisperingCrystal';
 import { SoulUniverseScene } from './Garden/SoulUniverseScene';
 import CosmicAurora from './ui/CosmicAurora';
 import CosmicParticles from './ui/CosmicParticles';
+
+import { BlackHolePortal } from './Garden/BlackHolePortal';
+import { RitualModal } from './Garden/RitualModal';
+import { GemLoreModal } from './Garden/GemLoreModal';
+import { useBlackHole } from '../hooks/useBlackHole';
+import { SparkleIcon } from './ui/CosmicIcons';
 import type { GardenEntry } from '../services/api';
 import { ArrowLeft2 } from 'iconsax-react';
 
 interface GardenScreenProps {
     onBack: () => void;
+    onGoToShop?: () => void;
 }
 
 function useCosmicTheme() {
@@ -70,12 +77,14 @@ function GlobalAura() {
 /* ════════════════════════════════════════════
    MAIN SCREEN
 ════════════════════════════════════════════ */
-export function GardenScreen({ onBack }: GardenScreenProps) {
+export function GardenScreen({ onBack, onGoToShop }: GardenScreenProps) {
     const { language } = useLanguage();
     const [mounted, setMounted] = useState(false);
     const [selectedDay, setSelectedDay] = useState<{ day: number; dateStr: string; entry: GardenEntry | undefined } | null>(null);
+    const [isLoreOpen, setIsLoreOpen] = useState(false);
     const theme = useCosmicTheme();
     const todayStr = new Date().toISOString().split('T')[0];
+    const blackHole = useBlackHole();
 
     useEffect(() => {
         const t = setTimeout(() => setMounted(true), 60);
@@ -181,8 +190,60 @@ export function GardenScreen({ onBack }: GardenScreenProps) {
                 </div>
 
                 {/* ── Soul Universe 3D Gem Scene ── */}
-                <div className="relative z-10 w-full mb-16">
-                    <SoulUniverseScene onSelectDay={setSelectedDay} />
+                <div className="relative z-10 w-full mb-16 px-4">
+                    <SoulUniverseScene 
+                        onSelectDay={setSelectedDay} 
+                        refreshKey={blackHole.availableGems.length} 
+                    />
+                </div>
+                {/* ── Cosmic Ritual Portal ── */}
+                <div className="relative z-20 w-full pb-32 pointer-events-auto px-4 mt-8 flex flex-col items-center gap-6">
+                    <BlackHolePortal 
+                        availableCount={blackHole.availableGems.length}
+                        language={language}
+                        isCooldown={!blackHole.canPerformRitual}
+                        daysUntilNextRitual={blackHole.daysUntilNextRitual}
+                        onTrigger={blackHole.startRitual} 
+                        onRefresh={blackHole.loadData}
+                    />
+
+                    <div className="flex flex-wrap items-center justify-center gap-4">
+                        {/* Gem Lore Lexicon Trigger */}
+                        <motion.button
+                            onClick={() => setIsLoreOpen(true)}
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-white/5 border border-white/10 text-xs sm:text-sm font-medium tracking-wide text-white/70 hover:text-white hover:bg-white/10 transition-colors shadow-lg backdrop-blur-sm"
+                        >
+                            <SparkleIcon />
+                            {language === 'tr' ? 'Kristallerin Sırları' : 'Secrets of the Crystals'}
+                        </motion.button>
+
+                        {/* Shop Trigger */}
+                        <motion.button
+                            onClick={onGoToShop}
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 text-xs sm:text-sm font-medium tracking-wide text-indigo-200 hover:bg-indigo-500/30 transition-colors shadow-lg backdrop-blur-sm"
+                        >
+                            <span>🛍️</span>
+                            {language === 'tr' ? 'Mağaza' : 'Shop'}
+                        </motion.button>
+                    </div>
+
+                    {/* Ritual Stats */}
+                    <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="mt-4 px-6 py-4 rounded-3xl bg-black/20 border border-white/5 text-center"
+                    >
+                        <p className="text-[10px] uppercase tracking-[0.2em] text-purple-300/40 mb-1">
+                            {language === 'tr' ? 'TOPLAM SERBEST BIRAKILAN RUH' : 'TOTAL SPIRITS RELEASED'}
+                        </p>
+                        <p className="text-2xl font-bold text-white tracking-tighter">
+                            {blackHole.totalGemsSacrificed.toLocaleString()}
+                        </p>
+                    </motion.div>
                 </div>
             </div>
 
@@ -197,6 +258,26 @@ export function GardenScreen({ onBack }: GardenScreenProps) {
                     onClose={() => setSelectedDay(null)}
                 />
             )}
+            
+            {/* Ritual Modal */}
+            <RitualModal 
+                isOpen={blackHole.isRitualActive}
+                onClose={blackHole.cancelRitual}
+                availableGems={blackHole.availableGems}
+                selectedGemIds={blackHole.selectedGemIds}
+                toggleGemSelection={blackHole.toggleGemSelection}
+                onTrigger={() => blackHole.triggerUniverse(language)}
+                isSubmitting={blackHole.isSubmitting}
+                outcome={blackHole.outcome}
+                language={language}
+            />
+
+            {/* Gem Lore Lexicon Modal */}
+            <GemLoreModal
+                isOpen={isLoreOpen}
+                onClose={() => setIsLoreOpen(false)}
+                language={language}
+            />
         </ViewTransition>
     );
 }

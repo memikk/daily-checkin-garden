@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { useLanguage } from '../contexts/LanguageContext';
 import { getAllSessions, getTodayDateString } from '../services/storage';
 import { AuroraBackground } from './ui/AuroraBackground';
+import { MorningIcon, AfternoonIcon, EveningIcon, NightIcon } from './ui/CosmicIcons';
 
 function getStreak(sessions: { date: string; completed: boolean }[]): number {
     if (sessions.length === 0) return 0;
@@ -26,27 +27,27 @@ function getStreak(sessions: { date: string; completed: boolean }[]): number {
 }
 
 function getTimeHeader(language: 'tr' | 'en'): {
-    emoji: string; text: string; sub: string;
+    icon: React.ReactNode; text: string; sub: string;
     colors: [string, string, string];
 } {
     const h = new Date().getHours();
     if (h >= 5 && h < 12) return {
-        emoji: '☀️', text: language === 'tr' ? 'Günün Tamamlandı' : 'Day Complete',
+        icon: <MorningIcon />, text: language === 'tr' ? 'Günün Tamamlandı' : 'Day Complete',
         sub: language === 'tr' ? 'Sabahın aydınlığı seninle.' : 'The morning light is with you.',
         colors: ['rgba(251,191,36,0.35)', 'rgba(249,115,22,0.25)', 'rgba(245,158,11,0.2)'],
     };
     if (h >= 12 && h < 17) return {
-        emoji: '🌤️', text: language === 'tr' ? 'Günün Tamamlandı' : 'Day Complete',
+        icon: <AfternoonIcon />, text: language === 'tr' ? 'Günün Tamamlandı' : 'Day Complete',
         sub: language === 'tr' ? 'Öğleden sonranı hafif al.' : 'Take your afternoon lightly.',
         colors: ['rgba(56,189,248,0.35)', 'rgba(6,182,212,0.25)', 'rgba(14,165,233,0.2)'],
     };
     if (h >= 17 && h < 21) return {
-        emoji: '🌆', text: language === 'tr' ? 'Günün Tamamlandı' : 'Day Complete',
+        icon: <EveningIcon />, text: language === 'tr' ? 'Günün Tamamlandı' : 'Day Complete',
         sub: language === 'tr' ? 'Akşamın dinginliği seninle.' : 'The evening calm is yours.',
         colors: ['rgba(249,115,22,0.35)', 'rgba(244,63,94,0.25)', 'rgba(251,146,60,0.2)'],
     };
     return {
-        emoji: '🌙', text: language === 'tr' ? 'Günün Tamamlandı' : 'Day Complete',
+        icon: <NightIcon />, text: language === 'tr' ? 'Günün Tamamlandı' : 'Day Complete',
         sub: language === 'tr' ? 'Gecenin huzurunu hisset.' : 'Feel the peace of the night.',
         colors: ['rgba(124,58,237,0.4)', 'rgba(99,102,241,0.28)', 'rgba(20,184,166,0.2)'],
     };
@@ -109,8 +110,9 @@ export function CompletedState() {
                                     border: '1px solid rgba(255,255,255,0.15)',
                                     boxShadow: '0 8px 32px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.12)',
                                     backdropFilter: 'blur(12px)',
+                                    color: 'rgba(255,255,255,0.9)'
                                 }}>
-                                {header.emoji}
+                                {header.icon}
                                 {/* Checkmark badge */}
                                 <motion.div
                                     initial={{ scale: 0, rotate: -45 }}

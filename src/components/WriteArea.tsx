@@ -5,8 +5,9 @@ import { useCommunityPulse } from '../services/useCommunityPulse';
 import { MoodSelector } from './MoodSelector';
 
 type MoodOption = 'exhausted' | 'anxious' | 'reluctant' | 'calm' | 'okay' | 'good' | 'energetic';
-import { FloatingEmoji } from './ui/FloatingOrbs';
+import { FloatingIcon } from './ui/FloatingOrbs';
 import { BlurText } from './ui/BlurText';
+import { MorningIcon, AfternoonIcon, EveningIcon, NightIcon } from './ui/CosmicIcons';
 import { MagneticButton } from './ui/MagneticButton';
 import { AuroraBackground } from './ui/AuroraBackground';
 
@@ -35,31 +36,31 @@ const placeholders = {
     ],
 };
 
-function getTimeGreeting(language: 'tr' | 'en'): { text: string; emoji: string; accent: string; colors: [string, string, string] } {
+function getTimeGreeting(language: 'tr' | 'en'): { text: string; icon: React.ReactNode; accent: string; colors: [string, string, string] } {
     const h = new Date().getHours();
     if (h >= 5 && h < 12) return {
         text: language === 'tr' ? 'Günaydın' : 'Good morning',
-        emoji: '☀️',
+        icon: <MorningIcon />,
         accent: 'rgba(251,191,36,0.35)',
         colors: ['rgba(251,191,36,0.3)', 'rgba(249,115,22,0.2)', 'rgba(245,158,11,0.18)'],
     };
     if (h >= 12 && h < 17) return {
         text: language === 'tr' ? 'İyi öğleden sonralar' : 'Good afternoon',
-        emoji: '🌤️',
+        icon: <AfternoonIcon />,
         accent: 'rgba(56,189,248,0.35)',
         colors: ['rgba(56,189,248,0.3)', 'rgba(6,182,212,0.22)', 'rgba(14,165,233,0.18)'],
     };
     if (h >= 17 && h < 21) return {
         text: language === 'tr' ? 'İyi akşamlar' : 'Good evening',
-        emoji: '🌆',
+        icon: <EveningIcon />,
         accent: 'rgba(249,115,22,0.35)',
         colors: ['rgba(249,115,22,0.28)', 'rgba(244,63,94,0.2)', 'rgba(251,146,60,0.18)'],
     };
     return {
         text: language === 'tr' ? 'İyi geceler' : 'Good night',
-        emoji: '🌙',
-        accent: 'rgba(124,58,237,0.4)',
-        colors: ['rgba(124,58,237,0.35)', 'rgba(99,102,241,0.25)', 'rgba(20,184,166,0.18)'],
+        icon: <NightIcon />,
+        accent: 'rgba(167,139,250,0.35)',
+        colors: ['rgba(167,139,250,0.3)', 'rgba(124,58,237,0.2)', 'rgba(139,92,246,0.18)'],
     };
 }
 
@@ -140,8 +141,8 @@ export function WriteArea({ onSubmit }: WriteAreaProps) {
                         </div>
                     </motion.div>
 
-                    {/* Floating emoji */}
-                    <FloatingEmoji emoji={greeting.emoji} accent={greeting.accent} />
+                    {/* Floating icon */}
+                    <FloatingIcon icon={greeting.icon} accent={greeting.accent} />
 
                     {/* Greeting text */}
                     <div className="space-y-1.5">

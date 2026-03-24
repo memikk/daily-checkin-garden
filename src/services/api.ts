@@ -95,5 +95,43 @@ export const api = {
             console.error('Failed to post whisper', error);
             return false;
         }
+    },
+
+    /**
+     * Send gems to the cosmic vortex for an AI reflection
+     */
+    postRitual: async (gemCount: number, recentMoods: string[], language: 'en' | 'tr' = 'en', selectedGemIds?: string[]) => {
+        try {
+            const response = await fetch(`${API_URL}/ritual`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ gemCount, recentMoods, language, selectedGemIds })
+            });
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        } catch (error) {
+            console.error('Failed to perform ritual', error);
+            throw error;
+        }
+    },
+
+    /**
+     * Get user statistics
+     */
+    getStats: async () => {
+        try {
+            const response = await fetch(`${API_URL}/stats`);
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        } catch (error) {
+            console.error('Failed to fetch stats', error);
+            throw error;
+        }
     }
 };

@@ -51,20 +51,20 @@ const CACHE_MAX_SIZE = 100;
  */
 export async function analyzeEntry(content, mood, language = 'en') {
     const lang = language === 'tr' ? 'Turkish' : 'English';
-    const systemPrompt = `You analyze journal entries for a garden app. Return ONLY a JSON object, no markdown.
+    const systemPrompt = `You analyze journal entries for a soul universe / emotional crystal app. Return ONLY a JSON object, no markdown.
 
 STRICT OUTPUT FORMAT (copy this structure exactly):
-{"sentiment_score":7,"mood_category":"calm","growth_factor":0.5,"reflection_text":"A gentle breeze today.","plant_type_suggestion":"lavender"}
+{"sentiment_score":7,"mood_category":"calm","growth_factor":0.5,"reflection_text":"A gentle resonance within.","plant_type_suggestion":"amethyst"}
 
 FIELD RULES:
 - sentiment_score: integer 1-10
 - mood_category: MUST be one of: "happy","calm","focused","tired","confused","melancholic","productive"
 - growth_factor: number 0.1-1.0 (short text=0.2, medium=0.5, deep/long=0.8+)
-- reflection_text: Max 8 words. Write in ${lang}. Poetic, about nature/growth. No quotes.
-- plant_type_suggestion: one of: "sunflower","lavender","bamboo","fern","cactus","iris","bonsai"
+- reflection_text: Max 8 words. Write in ${lang}. Poetic, about crystals/cosmos/inner space. No quotes.
+- plant_type_suggestion: one of: "citrine","amethyst","rose_quartz","obsidian","moonstone","meteorite","emerald"
 
-MOOD → PLANT MAPPING (follow strictly):
-happy→sunflower, calm→lavender, focused→bamboo, tired→fern, confused→cactus, melancholic→iris, productive→bonsai
+MOOD → CRYSTAL MAPPING (follow strictly):
+happy→citrine, calm→amethyst, focused→emerald, tired→moonstone, confused→meteorite, melancholic→obsidian, productive→rose_quartz
 
 If content is empty, use the mood field to determine everything.
 Return ONLY the JSON. No explanation, no markdown fences.`;
@@ -106,8 +106,8 @@ Return ONLY the JSON. No explanation, no markdown fences.`;
             sentiment_score: 5,
             mood_category: 'calm',
             growth_factor: 0.5,
-            reflection_text: language === 'tr' ? 'Bahçede sakin bir an.' : 'A quiet moment in the garden.',
-            plant_type_suggestion: 'fern'
+            reflection_text: language === 'tr' ? 'Evren içinde sakin bir an.' : 'A quiet moment in the cosmos.',
+            plant_type_suggestion: 'moonstone'
         };
     }
 }
@@ -292,6 +292,49 @@ Do NOT include markdown, code fences, or any text outside the JSON.`;
 
     } catch (error) {
         console.error('❌ GEMINI WEEKLY REPORT FAILED:', error.message);
+        throw error;
+    }
+}
+
+
+/**
+ * Generate Cosmic Ritual Reflection
+ * Language-aware: responds in the user's chosen language.
+ * Input: total gem count and array of recent moods.
+ */
+export async function generateCosmicRitual(gemCount, recentMoods, language = 'en') {
+    const lang = language === 'tr' ? 'Turkish' : 'English';
+
+    const systemPrompt = `You are the voice of a cosmic black hole / universe. The user has explicitly selected these emotional frequencies (represented as gems) to "sacrifice" and let go: ${recentMoods.join(', ')}.
+
+CRITICAL RULES:
+1. Write EXACTLY in ${lang}.
+2. Keep it between 2 to 4 sentences maximum.
+3. Be deeply cathartic, mystic, and reassuring.
+4. The user is actively letting go of these specific emotions. Acknowledge this release.
+5. Make them feel lighter. Make it feel final, like the universe has absorbed their burden or transformed their energy.
+6. Do not use quotes, hashtags, or markdown.
+7. Avoid generic motivation. Be cosmic.
+
+Format: Just the text.`;
+
+    const userPrompt = `I am offering these specific emotional crystals to the void: ${recentMoods.join(', ')}. Take them. Give me my cosmic release.`;
+
+    try {
+        console.log('🚀 GEMINI REQUEST STARTED (Cosmic Ritual V2)');
+        const result = await perspectiveModel.generateContent([
+            { text: systemPrompt },
+            { text: userPrompt }
+        ]);
+
+        const response = await result.response;
+        let text = response.text();
+        text = validateResponse(text);
+
+        console.log('✅ GEMINI RESPONSE RECEIVED (Cosmic Ritual)');
+        return text;
+    } catch (error) {
+        console.error('❌ GEMINI COSMIC RITUAL FAILED:', error.message);
         throw error;
     }
 }

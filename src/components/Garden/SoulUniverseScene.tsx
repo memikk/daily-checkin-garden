@@ -16,7 +16,7 @@ import { SoulPlanet } from './SoulPlanet';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { api } from '../../services/api';
 import type { GardenEntry } from '../../services/api';
-import { syncLocalDataToBackend, getAllSessions } from '../../services/storage';
+import { getAllSessions } from '../../services/storage';
 
 /* ── helpers ──────────────────────────────────────────────────────────────── */
 function moodToStoneEnergy(mood?: string): number {
@@ -116,9 +116,10 @@ function FloatingParticle({ x, y, size, delay, color }: {
 /* ── Main Component ───────────────────────────────────────────────────────── */
 interface SoulUniverseSceneProps {
   onSelectDay: (info: { day: number; dateStr: string; entry: GardenEntry | undefined } | null) => void;
+  refreshKey?: any;
 }
 
-export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDay }) => {
+export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDay, refreshKey }) => {
   const { language } = useLanguage();
 
   const [viewDate, setViewDate] = useState(new Date());
@@ -162,7 +163,6 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
   useEffect(() => {
     const init = async () => {
       setMounted(true);
-      await syncLocalDataToBackend().catch(() => {});
       fetchData();
     };
     init();
@@ -170,7 +170,7 @@ export const SoulUniverseScene: React.FC<SoulUniverseSceneProps> = ({ onSelectDa
 
   useEffect(() => {
     if (mounted) fetchData();
-  }, [viewDate, mounted]);
+  }, [viewDate, mounted, fetchData, refreshKey]);
 
   /* ── build days ── */
   const validDays = useMemo(() => {

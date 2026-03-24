@@ -57,8 +57,8 @@ export function FloatingOrbs({ orbs = DEFAULT_ORBS, className = '' }: FloatingOr
     );
 }
 
-/** A small inline floating emoji orb (for greeting header) */
-export function FloatingEmoji({ emoji, accent }: { emoji: string; accent: string }) {
+/** A small inline floating icon orb (for greeting header) */
+export function FloatingIcon({ icon, accent }: { icon: React.ReactNode; accent: string }) {
     return (
         <motion.div
             animate={{ y: [0, -8, 4, -5, 0], rotate: [0, 3, -2, 2, 0] }}
@@ -74,7 +74,7 @@ export function FloatingEmoji({ emoji, accent }: { emoji: string; accent: string
             />
             {/* Glass circle */}
             <div
-                className="w-[64px] h-[64px] rounded-full flex items-center justify-center text-[28px] relative z-10"
+                className="w-[64px] h-[64px] rounded-full flex items-center justify-center text-[28px] relative z-10 text-white/90"
                 style={{
                     background: 'rgba(255,255,255,0.06)',
                     border: '1px solid rgba(255,255,255,0.14)',
@@ -82,7 +82,7 @@ export function FloatingEmoji({ emoji, accent }: { emoji: string; accent: string
                     backdropFilter: 'blur(12px)',
                 }}
             >
-                {emoji}
+                {icon}
             </div>
         </motion.div>
     );

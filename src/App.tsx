@@ -39,7 +39,7 @@ import { useLanguage, hasLanguagePreference } from "./contexts/LanguageContext";
 import { useBackground } from "./contexts/BackgroundContext";
 import { StarfieldCanvas } from "./components/ui/StarfieldCanvas";
 
-type AppState = "language-select" | "onboarding" | "welcome" | "writing" | "response" | "loading" | "completed" | "calendar" | "day-detail" | "perspective-archive" | "settings" | "weekly-report" | "weekly-report-loading" | "report-history" | "garden";
+type AppState = "language-select" | "onboarding" | "welcome" | "writing" | "response" | "loading" | "completed" | "calendar" | "day-detail" | "perspective-archive" | "settings" | "weekly-report" | "weekly-report-loading" | "report-history" | "garden" | "shop";
 
 
 
@@ -740,7 +740,40 @@ function App() {
 
             {
                 state === "garden" && (
-                    <GardenScreen onBack={handleBackFromGarden} />
+                    <div className="animate-enter">
+                        <GardenScreen onBack={handleBackFromGarden} onGoToShop={() => setState("shop")} />
+                    </div>
+                )
+            }
+
+            {
+                state === "shop" && (
+                    <ViewTransition key="shop">
+                        <div className="min-h-screen pt-12 flex flex-col items-center justify-center p-8 text-center bg-black/40 backdrop-blur-xl">
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                className="max-w-md w-full p-12 rounded-[2.5rem] bg-white/5 border border-white/10 shadow-2xl relative overflow-hidden"
+                            >
+                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 via-indigo-500 to-purple-500" />
+                                <div className="text-6xl mb-8">✨</div>
+                                <h2 className="text-3xl font-bold text-white mb-4">
+                                    {language === 'tr' ? 'Kristal Mağazası' : 'Crystal Shop'}
+                                </h2>
+                                <p className="text-purple-200/60 mb-12 text-lg">
+                                    {language === 'tr' 
+                                        ? 'Çok yakında... Farklı kristal türleri için takipte kalın.' 
+                                        : 'Coming Soon... Stay tuned for new crystal types.'}
+                                </p>
+                                <button
+                                    onClick={() => setState("garden")}
+                                    className="w-full py-4 rounded-2xl bg-white/10 text-white font-medium hover:bg-white/20 transition-all border border-white/10"
+                                >
+                                    {language === 'tr' ? 'Geri Dön' : 'Go Back'}
+                                </button>
+                            </motion.div>
+                        </div>
+                    </ViewTransition>
                 )
             }
 
