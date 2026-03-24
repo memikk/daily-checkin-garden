@@ -157,12 +157,12 @@ export function QuietThought({ thought, onClose, onGoToGarden }: QuietThoughtPro
                         onClick={onGoToGarden}
                         className="w-full py-4 rounded-2xl text-white font-semibold text-base flex items-center justify-center gap-2.5 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99]"
                         style={{
-                            background: 'linear-gradient(135deg, #22c55e, #14b8a6)',
-                            boxShadow: '0 8px 28px rgba(20,184,166,0.3)',
+                            background: 'linear-gradient(135deg, #7c3aed, #4f46e5)',
+                            boxShadow: '0 8px 28px rgba(124,58,237,0.3)',
                         }}
                     >
-                        <span style={{ animation: 'float-orb 3s ease-in-out infinite' }}>🌿</span>
-                        <span>{language === 'tr' ? 'Bahçemi Gör' : 'See My Garden'}</span>
+                        <span style={{ animation: 'float-orb 3s ease-in-out infinite' }}>🌌</span>
+                        <span>{language === 'tr' ? 'Ruh Evreni' : 'Soul Universe'}</span>
                     </button>
                 )}
 
