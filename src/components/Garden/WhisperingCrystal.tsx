@@ -415,9 +415,9 @@ function WhisperModal({ isOpen, onClose, currentMood, language, tint }: {
                                         className="flex flex-col gap-3 w-full">
                                         <textarea value={myWhisper} onChange={e => setMyWhisper(e.target.value)}
                                             placeholder={language === 'tr' ? 'Bir cesaret, umut ya da anı cümlesi…' : 'A sentence of courage, hope, or memory…'}
-                                            className="w-full h-24 p-4 rounded-2xl resize-none text-sm outline-none leading-relaxed"
+                                            className="w-full h-24 p-4 rounded-2xl resize-none text-sm outline-none leading-relaxed overscroll-contain"
                                             style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${tint.inner}22`, color: 'rgba(226,232,240,0.9)', caretColor: tint.inner }}
-                                            autoFocus maxLength={200} />
+                                            maxLength={200} />
                                         <div className="flex items-center justify-between">
                                             <span className="text-[10px]" style={{ ...mono, color: 'rgba(100,116,139,0.45)' }}>{myWhisper.length}/200</span>
                                             <div className="flex gap-2">

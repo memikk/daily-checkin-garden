@@ -150,7 +150,7 @@ export function RitualModal({
                                 </div>
 
                                 {/* Selectable Grid of Gems */}
-                                <div className="flex gap-3 mb-10 flex-wrap justify-center max-w-[280px] max-h-[220px] overflow-y-auto custom-scrollbar p-2">
+                                <div className="flex gap-3 mb-6 sm:mb-10 flex-wrap justify-center max-w-[280px] max-h-[35vh] overflow-y-auto overscroll-contain custom-scrollbar p-2">
                                     {availableGems.map((gem) => {
                                         const isSelected = selectedGemIds.includes(gem.id);
                                         const color = getMoodColor(gem.mood);

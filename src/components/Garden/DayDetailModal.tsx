@@ -212,7 +212,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
                 </div>
 
                 {/* ── Scrollable content ── */}
-                <div style={{ maxHeight: 'min(55vh, 420px)', overflowY: 'auto', padding: '12px 20px 24px' }}>
+                <div className="overscroll-contain" style={{ maxHeight: 'min(55vh, 420px)', overflowY: 'auto', padding: '12px 20px 24px' }}>
 
                     {/* Mood badge */}
                     {hasMood && (
