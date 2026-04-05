@@ -1,119 +1,77 @@
-# Night-Time Calm App
+# Daily Check-In Garden
 
-A quiet, warm journal app for the last 30 seconds of your day.
+A calm end-of-day journaling experience that helps users close the day with a short reflection, mood check-in, and optional AI-generated insight.
 
-## Setup
+## Overview
 
-### Prerequisites
-- Node.js (v18 or higher)
-- Google Gemini API key
+Daily Check-In Garden was built as a quiet digital ritual rather than a productivity app. The goal is to create a lightweight space where users can write a few lines, record how they feel, revisit previous entries, and receive gentle reflections without overwhelming the experience.
 
-### Installation
+## Highlights
 
-1. **Get a Gemini API key**
-   - Visit [Google AI Studio](https://aistudio.google.com/app/apikey)
-   - Create a new API key
-   - Copy the key
+- End-of-day writing flow with mood-based interaction
+- AI reflection and weekly report generation
+- Calendar and archive views for past entries
+- Garden-themed interface and immersive visual treatment
+- PIN lock, onboarding, reminders, and settings support
+- Local persistence for sessions and reports
+- Backend integration for secure AI requests
 
-2. **Install dependencies**
+## Tech Stack
 
-```bash
-# Frontend
-npm install
+- React
+- TypeScript
+- Vite
+- Framer Motion
+- Express
+- SQLite
+- Gemini API
 
-# Backend
-cd server
-npm install
+## Project Structure
+
+```text
+daily-checkin/
+  public/
+  server/
+  src/
+  README.md
+  package.json
 ```
 
-3. **Configure environment**
+## Running Locally
+
+### Frontend
 
 ```bash
-# Backend .env is already configured with your API key
-# If you need to change it, edit server/.env
-```
-
-## Running the App
-
-You need to run **both** frontend and backend:
-
-### Terminal 1: Frontend (Vite)
-```bash
+npm install
 npm run dev
 ```
-Frontend runs on: http://localhost:5175
 
-### Terminal 2: Backend (Express + Gemini)
+### Backend
+
 ```bash
 cd server
+npm install
 npm start
 ```
-Backend runs on: http://localhost:3001
 
-## How It Works
+Frontend default port: `5175`  
+Backend default port: `3001`
 
-### Daily Flow
-1. Open app → "How was your day?"
-2. Choose:
-   - **"I want to write"** → Write a few lines (500-700 chars)
-   - **"I don't want to write"** → Select mood (easy/normal/hard/very hard)
-3. Session is saved automatically
-4. See quiet end sentence
-5. Access "Past days" calendar
+## Environment Variables
 
-### AI Integration
-- **Backend only** - API key never exposed to frontend
-- **Optional** - AI only runs when you click "Get reflection" or "Get summary"
-- **Calm tone** - Strict rules: no therapy language, no motivation, max 80 words
-- **Model**: gemini-1.5-flash
+The backend expects a `.env` file for the Gemini API key and related configuration. Keep sensitive values out of version control.
 
-### Calendar
-- Monthly view of past days
-- Subtle dots indicate entries (mood vs writing)
-- Click any day to view
-- Optional AI reflection/summary per day
+## What This Project Demonstrates
 
-## Architecture
+- turning a personal product idea into a working full-stack application
+- combining interface design, API integration, and local data storage
+- designing for tone, emotional UX, and product identity
+- iterating through meaningful feature development over time
 
-```
-Frontend (React + Vite)
-    ↓ HTTP POST
-Backend (Express)
-    ↓ API call
-Google Gemini API
-```
+## Development Notes
 
-- Frontend: `src/`
-- Backend: `server/`
-- Storage: localStorage (browser-based)
+This project already shows a visible development history, including performance improvements, AI cost optimizations, and feature additions such as persistence, stats, and shop mechanics. That makes it one of the strongest portfolio pieces in this workspace.
 
-## Security
+## Suggested Repository Name
 
-✅ API key stored in `server/.env` (gitignored)  
-✅ Backend validates requests  
-✅ Frontend never sees API key  
-✅ CORS enabled only for localhost:5175  
-
-## Troubleshooting
-
-**Backend won't start:**
-- Check if port 3001 is available
-- Verify `server/.env` has `GEMINI_API_KEY`
-
-**Frontend can't connect to backend:**
-- Make sure backend is running on port 3001
-- Check browser console for CORS errors
-
-**AI responses are too long/wrong tone:**
-- Backend enforces max 80 words
-- Tone rules are in `server/gemini.js`
-- Responses are validated and cleaned
-
-## Philosophy
-
-This is not a productivity app.  
-This is not a tracker.  
-This is a quiet companion for the last 30 seconds of your day.
-
-No streaks. No counts. No achievements.  
-Just a warm space to close the day.
+`daily-checkin-garden`
