@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
+import { createPortal } from 'react-dom';
 
 interface GemLoreModalProps {
     isOpen: boolean;
@@ -59,7 +60,7 @@ export function GemLoreModal({ isOpen, onClose, language }: GemLoreModalProps) {
         close: language === 'tr' ? 'Kapat' : 'Close'
     };
 
-    return (
+    const modalContent = (
         <AnimatePresence>
             <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6">
                 {/* Backdrop */}
@@ -149,4 +150,7 @@ export function GemLoreModal({ isOpen, onClose, language }: GemLoreModalProps) {
             </div>
         </AnimatePresence>
     );
+
+    if (typeof document === 'undefined') return null;
+    return createPortal(modalContent, document.body);
 }

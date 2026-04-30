@@ -14,6 +14,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import { api } from '../../services/api';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -309,10 +310,10 @@ function WhisperModal({ isOpen, onClose, currentMood, language, tint }: {
 
     const mono = { fontFamily: '"SF Mono", "Fira Code", monospace' };
 
-    return (
+    const modalContent = (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-[120] flex items-end justify-center p-4 pb-10">
+                <div className="fixed inset-0 z-[9999] flex items-end justify-center p-4 pb-10" style={{ position: 'fixed' }}>
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                         onClick={onClose} className="absolute inset-0"
                         style={{ background: 'rgba(2,4,16,0.82)', backdropFilter: 'blur(14px)' }} />
@@ -442,6 +443,9 @@ function WhisperModal({ isOpen, onClose, currentMood, language, tint }: {
             )}
         </AnimatePresence>
     );
+
+    if (typeof document === 'undefined') return null;
+    return createPortal(modalContent, document.body);
 }
 
 // ─── Main Export ────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { GardenEntry } from '../../services/api';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -95,9 +96,9 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
             ? 'linear-gradient(135deg, #1e3a5f44, #0f1f3011)'
             : 'linear-gradient(135deg, #d4f0d044, #a8e0a811)';
 
-    return (
+    const modalContent = (
         <div
-            className="fixed inset-0 z-[999] flex items-end justify-center"
+            className="fixed inset-0 z-[9999] flex items-end justify-center"
             style={{
                 background: visible
                     ? (isNight ? 'rgba(5,10,5,0.75)' : 'rgba(0,0,0,0.4)')
@@ -406,4 +407,7 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
             </div>
         </div>
     );
+
+    if (typeof document === 'undefined') return null;
+    return createPortal(modalContent, document.body);
 };
