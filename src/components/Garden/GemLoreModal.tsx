@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
+import { useEffect } from 'react';
 
 interface GemLoreModalProps {
     isOpen: boolean;
@@ -53,6 +54,15 @@ export const MOOD_LORE = [
 ];
 
 export function GemLoreModal({ isOpen, onClose, language }: GemLoreModalProps) {
+    useEffect(() => {
+        if (isOpen) {
+            const oldOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            window.scrollTo(0, 0);
+            return () => { document.body.style.overflow = oldOverflow; };
+        }
+    }, [isOpen]);
+
     if (!isOpen) return null;
 
     const t = {

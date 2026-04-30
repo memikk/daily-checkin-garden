@@ -69,6 +69,12 @@ export const DayDetailModal: React.FC<DayDetailModalProps> = ({
 
     useEffect(() => {
         requestAnimationFrame(() => setVisible(true));
+        
+        // Lock body scroll and prevent jump
+        const oldOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        window.scrollTo(0, 0);
+        return () => { document.body.style.overflow = oldOverflow; };
     }, []);
 
     const handleClose = () => {

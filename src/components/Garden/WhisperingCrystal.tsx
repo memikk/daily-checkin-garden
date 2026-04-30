@@ -290,6 +290,16 @@ function WhisperModal({ isOpen, onClose, currentMood, language, tint }: {
     const [hasContributed, setHasContributed] = useState(false);
     const [loaded, setLoaded] = useState(false);
 
+    useEffect(() => {
+        if (isOpen) {
+            const oldOverflow = document.body.style.overflow;
+            document.body.style.overflow = 'hidden';
+            // Scroll to top of body just in case it jumped
+            window.scrollTo(0, 0);
+            return () => { document.body.style.overflow = oldOverflow; };
+        }
+    }, [isOpen]);
+
     const loadWhisper = async () => {
         setIsLoading(true);
         try { setWhisper((await api.fetchRandomWhisper(currentMood || undefined)) ?? null); }
