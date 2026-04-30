@@ -12,10 +12,7 @@ import { SoulUniverseScene } from './Garden/SoulUniverseScene';
 import CosmicAurora from './ui/CosmicAurora';
 import CosmicParticles from './ui/CosmicParticles';
 
-import { BlackHolePortal } from './Garden/BlackHolePortal';
-import { RitualModal } from './Garden/RitualModal';
 import { GemLoreModal } from './Garden/GemLoreModal';
-import { useBlackHole } from '../hooks/useBlackHole';
 import { SparkleIcon } from './ui/CosmicIcons';
 import type { GardenEntry } from '../services/api';
 import { ArrowLeft2 } from 'iconsax-react';
@@ -84,7 +81,6 @@ export function GardenScreen({ onBack, onGoToShop }: GardenScreenProps) {
     const [isLoreOpen, setIsLoreOpen] = useState(false);
     const theme = useCosmicTheme();
     const todayStr = new Date().toISOString().split('T')[0];
-    const blackHole = useBlackHole();
 
     useEffect(() => {
         const t = setTimeout(() => setMounted(true), 60);
@@ -193,20 +189,11 @@ export function GardenScreen({ onBack, onGoToShop }: GardenScreenProps) {
                 <div className="relative z-10 w-full mb-16 px-4">
                     <SoulUniverseScene 
                         onSelectDay={setSelectedDay} 
-                        refreshKey={blackHole.availableGems.length} 
+                        refreshKey={1} 
                     />
                 </div>
-                {/* ── Cosmic Ritual Portal ── */}
+                {/* ── Action Buttons ── */}
                 <div className="relative z-20 w-full pb-32 pointer-events-auto px-4 mt-8 flex flex-col items-center gap-6">
-                    <BlackHolePortal 
-                        availableCount={blackHole.availableGems.length}
-                        language={language}
-                        isCooldown={!blackHole.canPerformRitual}
-                        daysUntilNextRitual={blackHole.daysUntilNextRitual}
-                        onTrigger={blackHole.startRitual} 
-                        onRefresh={blackHole.loadData}
-                    />
-
                     <div className="flex flex-wrap items-center justify-center gap-4">
                         {/* Gem Lore Lexicon Trigger */}
                         <motion.button
@@ -230,20 +217,6 @@ export function GardenScreen({ onBack, onGoToShop }: GardenScreenProps) {
                             {language === 'tr' ? 'Mağaza' : 'Shop'}
                         </motion.button>
                     </div>
-
-                    {/* Ritual Stats */}
-                    <motion.div 
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="mt-4 px-6 py-4 rounded-3xl bg-black/20 border border-white/5 text-center"
-                    >
-                        <p className="text-[10px] uppercase tracking-[0.2em] text-purple-300/40 mb-1">
-                            {language === 'tr' ? 'TOPLAM SERBEST BIRAKILAN RUH' : 'TOTAL SPIRITS RELEASED'}
-                        </p>
-                        <p className="text-2xl font-bold text-white tracking-tighter">
-                            {blackHole.totalGemsSacrificed.toLocaleString()}
-                        </p>
-                    </motion.div>
                 </div>
             </div>
 
@@ -258,19 +231,6 @@ export function GardenScreen({ onBack, onGoToShop }: GardenScreenProps) {
                     onClose={() => setSelectedDay(null)}
                 />
             )}
-            
-            {/* Ritual Modal */}
-            <RitualModal 
-                isOpen={blackHole.isRitualActive}
-                onClose={blackHole.cancelRitual}
-                availableGems={blackHole.availableGems}
-                selectedGemIds={blackHole.selectedGemIds}
-                toggleGemSelection={blackHole.toggleGemSelection}
-                onTrigger={() => blackHole.triggerUniverse(language)}
-                isSubmitting={blackHole.isSubmitting}
-                outcome={blackHole.outcome}
-                language={language}
-            />
 
             {/* Gem Lore Lexicon Modal */}
             <GemLoreModal
