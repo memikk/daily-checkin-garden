@@ -114,6 +114,39 @@ export const WelcomePrompt: React.FC<WelcomePromptProps> = ({ onStartJournal, on
                     >
                         🌌 {language === 'tr' ? 'Sonraya Bırak / Evrene Git' : 'Maybe Later / Go to Universe'}
                     </motion.button>
+
+                    {/* $AURA Token Robinhood Launchpad Banner */}
+                    <motion.a
+                        href="https://www.ponsfamily.com/launchpad/0x317b7E47e70084B8faeb24F84E6A26DE3d3649b0"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="w-full mt-2 rounded-2xl p-3 flex items-center justify-between text-left transition-all"
+                        style={{
+                            background: 'linear-gradient(135deg, rgba(124,58,237,0.15) 0%, rgba(20,184,166,0.1) 100%)',
+                            border: '1px solid rgba(167,139,250,0.25)',
+                            backdropFilter: 'blur(10px)',
+                        }}
+                    >
+                        <div className="flex items-center gap-2.5">
+                            <span className="text-xl">✨</span>
+                            <div>
+                                <div className="flex items-center gap-1.5">
+                                    <span className="text-xs font-bold text-white font-mono">$AURA Token</span>
+                                    <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">
+                                        Robinhood
+                                    </span>
+                                </div>
+                                <p className="text-[10px] text-gray-400 font-light">
+                                    {language === 'tr' ? 'Pons Launchpad üzerinde keşfet' : 'Explore on Pons Launchpad'}
+                                </p>
+                            </div>
+                        </div>
+                        <span className="text-xs text-teal-300 font-mono flex items-center gap-0.5">
+                            0x317b... ↗
+                        </span>
+                    </motion.a>
                 </motion.div>
             </motion.div>
         </div>

@@ -38,6 +38,7 @@ import {
 import { useLanguage, hasLanguagePreference } from "./contexts/LanguageContext";
 import { useBackground } from "./contexts/BackgroundContext";
 import { StarfieldCanvas } from "./components/ui/StarfieldCanvas";
+import { AuraTokenModal } from "./components/AuraTokenModal";
 
 type AppState = "language-select" | "onboarding" | "welcome" | "writing" | "response" | "loading" | "completed" | "calendar" | "day-detail" | "perspective-archive" | "settings" | "weekly-report" | "weekly-report-loading" | "report-history" | "garden" | "shop";
 
@@ -63,6 +64,7 @@ function App() {
 
     const [isLocked, setIsLocked] = useState(false);
     const [savedPin, setSavedPin] = useState<string | null>(null);
+    const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
 
     const addToast = (text: string, type: ToastType = 'info') => {
         const newToast = { id: Date.now().toString() + Math.random(), text, type };
@@ -348,12 +350,35 @@ function App() {
 
     return (
         <div className="app-container" style={{ position: 'relative' }}>
-            {/* ── Global Animated Starfield Background ── */}
+            {/* Global Animated Starfield Background */}
             <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none">
                 <StarfieldCanvas starCount={120} speed={0.25} />
             </div>
 
+            {/* Global $AURA Token Badge Button */}
+            <div className="fixed top-4 right-4 z-40">
+                <motion.button
+                    onClick={() => setIsTokenModalOpen(true)}
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold backdrop-blur-xl shadow-lg transition-all"
+                    style={{
+                        background: 'linear-gradient(135deg, rgba(124, 58, 237, 0.25) 0%, rgba(20, 184, 166, 0.25) 100%)',
+                        border: '1px solid rgba(167, 139, 250, 0.35)',
+                        boxShadow: '0 4px 20px rgba(124, 58, 237, 0.25)',
+                        color: '#f3e8ff'
+                    }}
+                >
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="font-bold tracking-wider font-mono">$AURA</span>
+                    <span className="text-[10px] text-purple-300 font-normal">Robinhood</span>
+                </motion.button>
+            </div>
+
             <ToastManager toasts={toasts} removeToast={removeToast} />
+
+            {/* Aura Token Modal */}
+            <AuraTokenModal isOpen={isTokenModalOpen} onClose={() => setIsTokenModalOpen(false)} />
 
             {state === "language-select" && (
                 <ViewTransition>
@@ -612,7 +637,7 @@ function App() {
                                 initial={{ opacity: 0, y: 16 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.3, type: 'spring', stiffness: 260, damping: 25 }}
-                                className="grid grid-cols-4 gap-1 p-1.5 rounded-3xl"
+                                className="grid grid-cols-5 gap-1 p-1.5 rounded-3xl"
                                 style={{
                                     background: 'var(--surface-1)',
                                     backdropFilter: 'blur(24px)',
@@ -623,6 +648,7 @@ function App() {
                                 {[
                                     { icon: '◈', label: t.common.calendarButton, onClick: handleViewGarden, glow: 'rgba(124,58,237,0.35)', border: 'rgba(124,58,237,0.4)', bg: 'rgba(124,58,237,0.12)' },
                                     { icon: '📊', label: language === 'tr' ? 'Raporlar' : 'Reports', onClick: handleViewReportHistory, glow: 'rgba(6,182,212,0.25)', border: 'rgba(6,182,212,0.3)', bg: 'rgba(6,182,212,0.1)' },
+                                    { icon: '✨', label: '$AURA', onClick: () => setIsTokenModalOpen(true), glow: 'rgba(234,179,8,0.35)', border: 'rgba(234,179,8,0.35)', bg: 'rgba(234,179,8,0.12)' },
                                     { icon: '✦', label: language === 'tr' ? 'Görüşler' : 'Insights', onClick: handleViewArchive, glow: 'rgba(124,58,237,0.3)', border: 'rgba(124,58,237,0.35)', bg: 'rgba(124,58,237,0.12)' },
                                     { icon: '⚙', label: t.common.settingsButton, onClick: handleOpenSettings, glow: 'rgba(148,163,184,0.2)', border: 'rgba(148,163,184,0.25)', bg: 'rgba(148,163,184,0.07)' },
                                 ].map(({ icon, label, onClick, glow, bg }) => (

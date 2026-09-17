@@ -746,6 +746,32 @@ export function Settings({ onBack }: SettingsProps) {
                                 </p>
                             </div>
                         </div>
+
+                        {/* Token Contract Info */}
+                        <div className="pt-2 border-t border-white/10 mt-2 space-y-2">
+                            <div className="flex items-center justify-between text-[11px]">
+                                <span className="font-semibold text-purple-300">Robinhood Token ($AURA)</span>
+                                <a
+                                    href="https://www.ponsfamily.com/launchpad/0x317b7E47e70084B8faeb24F84E6A26DE3d3649b0"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[10px] text-teal-300 hover:underline flex items-center gap-1"
+                                >
+                                    Pons Launchpad ↗
+                                </a>
+                            </div>
+                            <div
+                                onClick={() => {
+                                    navigator.clipboard.writeText("0x317b7E47e70084B8faeb24F84E6A26DE3d3649b0");
+                                    alert(language === 'tr' ? 'Kontrat adresi kopyalandı!' : 'Contract address copied!');
+                                }}
+                                className="cursor-pointer p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5 font-mono text-[10px] text-gray-300 truncate select-all flex items-center justify-between"
+                                title="Click to copy"
+                            >
+                                <span className="truncate">0x317b7E47e70084B8faeb24F84E6A26DE3d3649b0</span>
+                                <span className="text-[9px] text-purple-300 ml-2 uppercase font-sans">Kopyala</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
